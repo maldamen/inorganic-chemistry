@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b469b">
+<title>Games: symmetry and complexes 0303321</title>
+
+
+<style>
+:root{color-scheme:light;--teal:#0b469b;--teal-d:#083577;--teal-l:#e4eefd;--teal-m:#2f74d6;--amber:#f2a33a;--violet:#6741d9;
+--ink:#12322f;--ink2:#4b6763;--ink3:#7a908d;--line:#dce9e7;--bg:#f4f8f7;--card:#fff;--ok:#2fa866;--bad:#e2513f;
+--r:16px;--sh:0 1px 2px rgba(18,50,47,.06),0 8px 24px rgba(18,50,47,.07)}
+
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer}
+sub{font-size:.7em;line-height:0}sup{font-size:.65em;line-height:0}
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(120deg,#1b2b5a,#3b2c83 50%,var(--teal) 100%);color:#fff;box-shadow:0 4px 18px rgba(30,30,90,.25)}
+.top-in{max-width:1150px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;color:#fff;cursor:pointer;text-decoration:none}
+.brand .el{width:34px;height:34px;border-radius:8px;background:#fff;color:#3b2c83;display:grid;place-items:center;font-size:13px;font-weight:900}
+.sp{flex:1}
+.chip{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border-radius:999px;padding:6px 10px;font-size:13px;font-weight:700;white-space:nowrap;color:#fff;text-decoration:none}
+.ibtn{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:10px;height:34px;min-width:34px;padding:0 8px;font-size:14px;font-weight:700}
+main{max-width:1150px;margin:0 auto;padding:20px 16px 60px}
+.hero{border-radius:22px;padding:26px;color:#fff;background:radial-gradient(800px 300px at 90% 0%,rgba(242,163,58,.35),transparent 60%),linear-gradient(135deg,#1b2b5a,#3b2c83 55%,#0b469b);position:relative;overflow:hidden;box-shadow:var(--sh)}
+.hero h1{margin:0 0 6px;font-size:28px}.hero p{margin:0;opacity:.88;max-width:620px;line-height:1.5}
+.hero canvas{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:230px;height:230px;opacity:.95}
+@media(max-width:700px){.hero canvas{display:none}}
+.tabs{display:flex;gap:8px;margin:22px 0 14px;flex-wrap:wrap}
+.tab{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px 16px;font-weight:800;font-size:15px;text-align:left}
+.tab small{display:block;font-weight:600;color:var(--ink3);font-size:12px}
+.tab.on{border-color:var(--teal);background:var(--teal-l)}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.g{position:relative;overflow:hidden;border-radius:var(--r);padding:18px;color:#fff;min-height:170px;display:flex;flex-direction:column;box-shadow:var(--sh);transition:transform .18s,box-shadow .18s;border:0;text-align:left}
+.g:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(18,50,47,.2)}
+.g .ic{font-size:32px}.g h3{margin:10px 0 4px;font-size:18px}.g p{margin:0;font-size:13px;opacity:.92;line-height:1.4;flex:1}
+.g .meta{display:flex;gap:8px;margin-top:12px;font-size:12px;font-weight:700}.g .meta span{background:rgba(0,0,0,.2);padding:4px 8px;border-radius:999px}
+.g .sec{font-size:11px;font-weight:800;letter-spacing:.06em;opacity:.8;text-transform:uppercase}
+.g .deco{position:absolute;right:-6px;bottom:-14px;font-size:70px;font-weight:900;opacity:.13}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:18px;border:1px solid var(--line)}
+.tips{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.tips .card h4{margin:0 0 6px}.tips .card p{margin:0;color:var(--ink2);font-size:14px;line-height:1.5}
+/* game */
+.gh{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.gh h2{margin:0;font-size:21px;flex:1}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-weight:800;font-size:14px}
+.btn{border:0;border-radius:12px;padding:11px 18px;font-weight:700;font-size:15px;background:var(--teal);color:#fff;transition:transform .1s,filter .15s}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:scale(.97)}.btn.ghost{background:var(--teal-l);color:var(--teal)}.btn:disabled{opacity:.5;cursor:default}
+.split{display:grid;grid-template-columns:1.05fr 1fr;gap:16px;align-items:start}
+@media(max-width:820px){.split{grid-template-columns:1fr}}
+.stage{background:var(--card);border-radius:20px;box-shadow:var(--sh);border:1px solid var(--line);padding:20px;position:relative}
+.viewer{position:relative;background:radial-gradient(circle at 50% 40%,rgba(13,112,104,.08),transparent 70%);border-radius:16px;border:1px dashed var(--line)}
+.viewer canvas{display:block;width:100%;height:340px;cursor:grab;touch-action:none}
+.viewer canvas:active{cursor:grabbing}
+.viewer .vh{position:absolute;left:10px;bottom:8px;font-size:11px;color:var(--ink3)}
+.viewer .vt{position:absolute;right:8px;top:8px;display:flex;gap:6px}
+.viewer .vt button{border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:8px;font-size:12px;padding:5px 8px;font-weight:700}
+.viewer .vt button.on{background:var(--amber);color:#3b2600;border-color:var(--amber)}
+.mname{font-size:24px;font-weight:800;text-align:center;margin:10px 0 2px}
+.msub{text-align:center;color:var(--ink3);font-size:13px}
+.q{font-weight:700;font-size:17px;margin:4px 0 14px;line-height:1.45}
+.qs{color:var(--ink3);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts.one{grid-template-columns:1fr}
+.opt{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:14px 10px;font-size:16px;font-weight:700;transition:border-color .15s,background .15s;line-height:1.3}
+.opt:hover{border-color:var(--teal);background:var(--teal-l)}
+.opt.ok{background:#dff5e8;border-color:var(--ok);color:#13633a}.opt.no{background:#fde4e0;border-color:var(--bad);color:#8f2417;animation:shake .35s}
+
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.trail{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.step{display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:7px 10px;border-radius:10px;background:var(--teal-l)}
+.step b{white-space:nowrap}.step.x{background:#fde4e0;color:#8f2417}
+
+.fb{min-height:22px;margin-top:12px;font-weight:700;line-height:1.45}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.expl{margin-top:10px;font-size:14px;color:var(--ink2);line-height:1.5;background:var(--teal-l);border-radius:12px;padding:10px 12px}
+.pgbig{display:inline-block;font-size:30px;font-weight:900;color:#fff;background:linear-gradient(135deg,#3b2c83,var(--teal));padding:8px 18px;border-radius:14px;margin:6px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+/* memory */
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:640px;margin:0 auto}
+@media(max-width:520px){.mem{grid-template-columns:repeat(3,1fr)}}
+.mc{aspect-ratio:1/1.05;perspective:600px;border:0;background:none;padding:0}
+.mc .in{position:relative;width:100%;height:100%;transition:transform .4s;transform-style:preserve-3d}
+.mc.up .in,.mc.done .in{transform:rotateY(180deg)}
+.mc .fa,.mc .ba{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;font-weight:800;padding:6px;text-align:center}
+.mc .fa{background:linear-gradient(135deg,#3b2c83,var(--teal));color:#fff;font-size:28px}
+.mc .ba{background:var(--card);border:2px solid var(--line);transform:rotateY(180deg);color:var(--ink);font-size:clamp(13px,2.4vw,19px)}
+.mc .ba.pg{color:#3b2c83;font-size:clamp(18px,3.4vw,28px)}
+
+.mc.done .ba{border-color:var(--ok);background:#e9f8ef}
+
+/* config builder */
+.orbs{display:flex;gap:18px;justify-content:center;align-items:flex-end;flex-wrap:wrap;margin:12px 0}
+.ob{display:flex;flex-direction:column;align-items:center;gap:6px}
+.ob .lbl{font-weight:800;color:var(--ink2);font-size:14px}
+.boxes{display:flex;gap:4px}
+.bx{width:52px;height:58px;border:2px solid var(--ink3);border-radius:8px;background:var(--card);font-size:26px;font-weight:900;color:var(--teal);display:flex;align-items:center;justify-content:center;gap:1px;transition:transform .1s}
+.bx:hover{transform:translateY(-2px);border-color:var(--teal)}
+@media(max-width:520px){.bx{width:44px;height:52px;font-size:22px}}
+.ion{text-align:center;font-size:40px;font-weight:900;margin:4px 0}
+.mini{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:6px}
+.step3{display:flex;align-items:center;gap:6px;background:var(--teal-l);border-radius:12px;padding:5px 8px;font-weight:700}
+.step3 button{width:30px;height:30px;border:0;border-radius:8px;background:var(--card);color:var(--teal);font-weight:900;font-size:17px}
+.step3 b{min-width:22px;text-align:center;font-size:18px}
+/* results modal */
+.modal{position:fixed;inset:0;background:rgba(6,25,23,.55);backdrop-filter:blur(4px);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.res{background:var(--card);border-radius:22px;max-width:420px;width:100%;padding:26px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.res .e{font-size:52px}.res h2{margin:6px 0 2px}.res .sc{font-size:44px;font-weight:900;color:var(--teal);margin:6px 0 0}.res .sub{color:var(--ink3);font-size:14px}
+.res .xpgain{display:inline-block;margin:12px 0;background:#fff3d6;color:#7a4b00;font-weight:800;padding:8px 14px;border-radius:999px}
+.res .row{justify-content:center}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:70;width:100vw;height:100vh}
+.foot{text-align:center;color:var(--ink3);font-size:12px;margin-top:40px}
+.study{width:100%;display:flex;align-items:center;gap:14px;text-align:left;border:2px solid #9775fa;background:linear-gradient(120deg,rgba(151,117,250,.12),rgba(13,112,104,.08));color:var(--ink);border-radius:16px;padding:14px 18px;margin-bottom:14px}
+.study .si{font-size:30px}.study small{display:block;color:var(--ink2);margin-top:2px}.study .sa{margin-left:auto;font-weight:800;color:#5f3dc4;white-space:nowrap}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;position:sticky;top:58px;z-index:5;background:var(--bg);padding:6px 0}
+.toc a{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--teal)}
+.lesson{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh);padding:22px;margin-bottom:18px;scroll-margin-top:110px}
+.lesson h3{margin:0 0 10px;font-size:21px}.lesson h4{margin:18px 0 8px}.lesson p,.lesson li{line-height:1.6;color:var(--ink)}
+.hl{background:linear-gradient(transparent 55%,rgba(242,163,58,.45) 0);padding:0 3px}
+.key{background:#fff7e6;border-left:4px solid var(--amber);border-radius:10px;padding:10px 14px;margin:12px 0;line-height:1.55}
+
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:700px){.pair,.trio{grid-template-columns:1fr}}
+.pair canvas,.trio canvas{height:250px}
+.cap{text-align:center;font-size:14px;margin:6px 0 4px;color:var(--ink2)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.cards .ic{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.cards .ic h4{margin:0 0 6px;color:var(--teal)}.cards .ic p{margin:6px 0;font-size:14px}
+.cards .ex{font-weight:700;background:var(--card);border-radius:10px;padding:8px 10px;margin:6px 0;line-height:1.7}
+.cards .t{color:var(--ink2);font-size:13px!important}
+.tree{display:flex;flex-direction:column;align-items:center;gap:12px;margin:10px 0}
+.tree .node{border-radius:14px;padding:10px 16px;font-weight:800;text-align:center;color:#fff}
+.tree .node small{display:block;font-weight:600;opacity:.85;font-size:12px}
+.tree .root{background:var(--ink);color:var(--bg)}.tree .s{background:var(--teal)}.tree .t{background:#5f3dc4}
+.tree .branches{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%}
+@media(max-width:700px){.tree .branches{grid-template-columns:1fr}}
+.tree .br{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.tree .leaves{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.tree .leaves span{background:var(--teal-l);border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700}
+.tree .leaves span.g{background:rgba(95,61,196,.12)}.tree .leaves span.o{background:rgba(242,163,58,.2)}
+table.cmp{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+table.cmp th,table.cmp td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;line-height:1.5}
+table.cmp th{background:var(--teal-l)}
+@media(max-width:520px){.gh h2{font-size:17px}.pill{padding:5px 9px;font-size:12px}.stage{padding:14px}.viewer canvas{height:280px}.brand span{display:none}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&family=Jost:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet"><style>body,button{font-family:'Nunito Sans',Calibri,sans-serif}h1,h2,h3,.brand{font-family:Jost,'Tw Cen MT',sans-serif}.in .brand{display:none}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}table.cmp{display:block;overflow-x:auto}@media(max-width:560px){.study,.toc,.ic,.expl{overflow-wrap:anywhere}#gm>*,main>*{max-width:100%}}</style></head>
+<body><script>if(self!==top)document.documentElement.classList.add("in")</script>
+<header class="top"><div class="top-in">
+  <a class="brand" href="index.html#ch3"><span class="el">321</span><span>Games · Back to the slides</span></a><button class="chip" data-go="home">All games</button>
+  <div class="sp"></div>
+  <span class="chip" id="hxp">⭐ 0 XP</span>
+  <button class="ibtn" id="snd" title="Sound">🔊</button>
+</div></header>
+<main id="app"></main>
+<canvas id="fx"></canvas>
+<script>
+(function(){
+'use strict';
+
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fm=f=>f.replace(/_(\d+|[a-z∞]+)/g,'<sub>$1</sub>').replace(/\^([0-9]*[+\-−])/g,'<sup>$1</sup>');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+/* ---------- sound + confetti ---------- */
+let AC=null,soundOn=store('g0303321sound')!==false;
+function beep(seq){if(!soundOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;seq.forEach(([f,d,ty])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);t+=d*.8})}catch(e){}}
+const SFX={ok:()=>beep([[660,.09],[990,.14]]),no:()=>beep([[180,.22,'square']]),tick:()=>beep([[1200,.03,'triangle']]),win:()=>beep([[523,.1],[659,.1],[784,.1],[1047,.25]])};
+const fx=$('#fx'),fctx=fx.getContext('2d');let parts=[],fxOn=false;
+function sizeFx(){fx.width=innerWidth*devicePixelRatio;fx.height=innerHeight*devicePixelRatio}sizeFx();addEventListener('resize',sizeFx);
+function confetti(n=120){const cols=['#0b469b','#2f74d6','#f2a33a','#6741d9','#3aa0f2','#ffe08a','#ef6f5e'];for(let i=0;i<n;i++)parts.push({x:fx.width/2+(Math.random()-.5)*fx.width*.3,y:fx.height*.35,vx:(Math.random()-.5)*16*devicePixelRatio,vy:(-Math.random()*14-4)*devicePixelRatio,r:(4+Math.random()*5)*devicePixelRatio,c:pick(cols),a:Math.random()*6,va:(Math.random()-.5)*.3,life:0,s:Math.random()<.3?pick(['C₂','σ','i','S₄','D₃h','d⁶','Oₕ']):null});if(!fxOn){fxOn=true;requestAnimationFrame(stepFx)}}
+function stepFx(){fctx.clearRect(0,0,fx.width,fx.height);parts=parts.filter(p=>p.life<220&&p.y<fx.height+40);parts.forEach(p=>{p.life++;p.vy+=.35*devicePixelRatio;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;fctx.save();fctx.translate(p.x,p.y);fctx.rotate(p.a);fctx.fillStyle=p.c;if(p.s){fctx.font='800 '+(p.r*2.6)+'px system-ui';fctx.fillText(p.s,0,0)}else fctx.fillRect(-p.r,-p.r/2,p.r*2,p.r);fctx.restore()});if(parts.length)requestAnimationFrame(stepFx);else{fxOn=false;fctx.clearRect(0,0,fx.width,fx.height)}}
+
+/* =====================================================================
+   3D MOLECULE VIEWER (canvas 2D, no libraries, works offline)
+   ===================================================================== */
+const COL={H:'#f4f4f4',B:'#ffb5b5',C:'#505050',N:'#3657f5',O:'#ff3030',F:'#8fd84c',Si:'#f0c8a0',P:'#ff8000',S:'#f2c400',Cl:'#1fd01f',Br:'#a62929',I:'#940094',Xe:'#429eb0',Fe:'#e06633',Co:'#f090a0',Ni:'#50d050',Cu:'#c88033',Ag:'#b8b8c8',Pt:'#c9c9dc',Hg:'#b8b8d0',Mn:'#9c7ac7',V:'#a6a6ab',Re:'#267dab',Ta:'#4da6ff',Mo:'#54b5b5',U:'#008fff',Ti:'#bfc2c7',Cr:'#8a99c7',M:'#8a6bd1',A:'#3aa0f2',X:'#ef6f5e',Y:'#f2a33a',Pd:'#006985'};
+const RAD={H:.28,B:.42,C:.4,N:.4,O:.4,F:.38,P:.5,S:.5,Cl:.5,Br:.55,I:.6,Xe:.6,Si:.5,A:.45,X:.45,Y:.45};
+const COV={H:.31,B:.84,C:.76,N:.71,O:.66,F:.57,Si:1.11,P:1.07,S:1.05,Cl:1.02,Br:1.2,I:1.39,Xe:1.4};
+const isMetal=e=>!(e in COV)&&!['A','X','Y'].includes(e);
+function autoBonds(at){const b=[];for(let i=0;i<at.length;i++)for(let j=i+1;j<at.length;j++){const a=at[i],c=at[j];const d=Math.hypot(a[1]-c[1],a[2]-c[2],a[3]-c[3]);const ra=COV[a[0]]||1.3,rc=COV[c[0]]||1.3;if(d<(ra+rc)*1.25)b.push([i,j])}return b}
+const mul=(A,B)=>A.map((r,i)=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j]));
+const rotX=a=>[[1,0,0],[0,Math.cos(a),-Math.sin(a)],[0,Math.sin(a),Math.cos(a)]];
+const rotY=a=>[[Math.cos(a),0,Math.sin(a)],[0,1,0],[-Math.sin(a),0,Math.cos(a)]];
+const apply=(R,p)=>[R[0][0]*p[0]+R[0][1]*p[1]+R[0][2]*p[2],R[1][0]*p[0]+R[1][1]*p[1]+R[1][2]*p[2],R[2][0]*p[0]+R[2][1]*p[1]+R[2][2]*p[2]];
+function shade(hex,k){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(k>0?v+(255-v)*k:v*(1+k))));return`rgb(${f(r)},${f(g)},${f(b)})`}
+const viewers=new Set();
+function Viewer(canvas,mol,opt={}){
+  const ctx=canvas.getContext('2d');let R=mul(rotX(opt.tilt??.35),rotY(opt.yaw??.6));
+  if(opt.random) R=mul(rotX(Math.random()*6.28),mul(rotY(Math.random()*6.28),rotX(Math.random()*6.28)));
+  let atoms=mol.atoms,bonds=mol.bonds||autoBonds(atoms),dragging=false,last=null,down=null,lastP=null,idle=0,alive=true,show=opt.show||false,spin=opt.spin!==false;
+  const maxR=Math.max(1.2,...atoms.map(a=>Math.hypot(a[1],a[2],a[3])+(RAD[a[0]]||.55)));
+  function size(){const r=canvas.getBoundingClientRect();canvas.width=r.width*devicePixelRatio;canvas.height=r.height*devicePixelRatio}
+  size();
+  function draw(){
+    if(!alive)return;
+    if(!dragging&&spin){idle++;if(idle>40)R=mul(rotY(.006),R)}
+    const W=canvas.width,H=canvas.height;ctx.clearRect(0,0,W,H);
+    const s=Math.min(W,H)*.42/maxR,cx=W/2,cy=H/2,D=maxR*4;
+    const P=atoms.map(a=>{const p=apply(R,[a[1],a[2],a[3]]);const k=D/(D-p[2]);return{x:cx+p[0]*s*k,y:cy-p[1]*s*k,z:p[2],k,e:a[0],lab:a[4],r:(RAD[a[0]]||.55)*s*k}});lastP=P;
+    const items=[];
+    bonds.forEach(([i,j])=>items.push({t:'b',z:(P[i].z+P[j].z)/2-.01,i,j}));
+    P.forEach((p,i)=>items.push({t:'a',z:p.z,i}));
+    items.sort((a,b)=>a.z-b.z);
+    // symmetry element (behind)
+    if(show&&mol.ax) drawAxis(true);
+    for(const it of items){
+      if(it.t==='b'){const a=P[it.i],b=P[it.j],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,w=Math.max(2,.16*s*(a.k+b.k)/2);
+        ctx.lineCap='round';ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=w+2*devicePixelRatio;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+        ctx.lineWidth=w;ctx.strokeStyle=shade(COL[a.e]||COL.M,-.05);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(mx,my);ctx.stroke();
+        ctx.strokeStyle=shade(COL[b.e]||COL.M,-.05);ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(b.x,b.y);ctx.stroke();}
+      else{const p=P[it.i],r=(RAD[p.e]||.55)*s*p.k,c=COL[p.e]||COL.M;
+        const g=ctx.createRadialGradient(p.x-r*.35,p.y-r*.4,r*.1,p.x,p.y,r);g.addColorStop(0,shade(c,.75));g.addColorStop(.45,c);g.addColorStop(1,shade(c,-.55));
+        ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.fill();
+        if(opt.labels&&p.lab){ctx.fillStyle=['H','F','B','Ag','Pt','Ti','A','Y'].includes(p.e)?'#222':'#fff';ctx.font=`800 ${Math.max(10,r*.9)}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.lab,p.x,p.y+1)}}
+    }
+    if(show&&mol.ax) drawAxis(false);
+    if(show&&mol.pl) drawPlane();
+    requestAnimationFrame(draw);
+    function proj(v){const p=apply(R,v);const k=D/(D-p[2]);return[cx+p[0]*s*k,cy-p[1]*s*k,p[2]]}
+    function drawAxis(back){const L=maxR+.7,a=mol.ax,n=Math.hypot(...a),u=a.map(x=>x/n);const p1=proj(u.map(x=>x*L)),p2=proj(u.map(x=>-x*L)),o=proj([0,0,0]);
+      ctx.save();ctx.setLineDash([8*devicePixelRatio,6*devicePixelRatio]);ctx.lineWidth=3*devicePixelRatio;ctx.strokeStyle='#f2a33a';
+      ctx.globalAlpha=back?.35:1;ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.stroke();ctx.restore();
+      if(!back){const top=p1[1]<p2[1]?p1:p2;ctx.fillStyle='#f2a33a';ctx.font=`900 ${15*devicePixelRatio}px system-ui`;ctx.textAlign='center';ctx.fillText(mol.axl||'',top[0]+18*devicePixelRatio,top[1])}}
+    function drawPlane(){const a=mol.pl,n=Math.hypot(...a),u0=a.map(x=>x/n);let t=Math.abs(u0[0])<.9?[1,0,0]:[0,1,0];
+      const cr=(p,q)=>[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]];let u=cr(u0,t),un=Math.hypot(...u);u=u.map(x=>x/un);const v=cr(u0,u);const L=maxR*.82;
+      const pts=[[1,1],[1,-1],[-1,-1],[-1,1]].map(([i,j])=>proj([0,1,2].map(k=>(u[k]*i+v[k]*j)*L)));
+      ctx.fillStyle='rgba(103,65,217,.16)';ctx.strokeStyle='rgba(103,65,217,.6)';ctx.lineWidth=2*devicePixelRatio;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle='#6741d9';ctx.font=`900 ${14*devicePixelRatio}px system-ui`;ctx.fillText(mol.pll||'σ',pts[0][0],pts[0][1])}
+  }
+  const pt=e=>[e.clientX,e.clientY];
+  canvas.addEventListener('pointerdown',e=>{dragging=true;last=pt(e);down=pt(e);canvas.setPointerCapture(e.pointerId)});
+  canvas.addEventListener('pointermove',e=>{if(!dragging)return;const p=pt(e),dx=p[0]-last[0],dy=p[1]-last[1];last=p;R=mul(rotX(dy*.01),mul(rotY(dx*.01),R));idle=0});
+  canvas.addEventListener('pointerup',e=>{dragging=false;idle=0;if(opt.onPick&&down&&lastP&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6){const rc=canvas.getBoundingClientRect(),x=(e.clientX-rc.left)*devicePixelRatio,y=(e.clientY-rc.top)*devicePixelRatio;let best=-1,bz=-1e9;lastP.forEach((p,i)=>{if(Math.hypot(p.x-x,p.y-y)<=Math.max(p.r,14*devicePixelRatio)&&p.z>bz){bz=p.z;best=i}});if(best>=0)opt.onPick(best)}down=null});
+  addEventListener('resize',size);
+  requestAnimationFrame(draw);
+  const api={stop(){alive=false;removeEventListener('resize',size)},setShow(v){show=v},get show(){return show}};
+  viewers.add(api);return api;
+}
+function killViewers(){viewers.forEach(v=>v.stop());viewers.clear()}
+function viewerHTML(id,tools=''){return`<div class="viewer"><canvas id="${id}"></canvas><div class="vt">${tools}</div><div class="vh">↻ drag to rotate</div></div>`}
+
+/* ---------- geometry helpers ---------- */
+const d2r=Math.PI/180;
+const ring=(n,r,y,ph=0)=>Array.from({length:n},(_,i)=>{const t=(ph+360*i/n)*d2r;return[r*Math.cos(t),y,r*Math.sin(t)]});
+const A=(e,p,lab)=>[e,p[0],p[1],p[2],lab];
+const tet=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].map(v=>v.map(x=>x/Math.sqrt(3)));
+const sc=(v,k)=>v.map(x=>x*k);
+
+/* =====================================================================
+   CHAPTER 3 DATA: molecules + point groups
+   ===================================================================== */
+const PG={
+ C1:{h:1,n:1,c2:0,s:0,i:0,el:'E'},Cs:{h:2,n:1,c2:0,s:1,i:0,el:'E, σh'},Ci:{h:2,n:1,c2:0,s:0,i:1,el:'E, i'},
+ C2:{h:2,n:2,c2:1,s:0,i:0,el:'E, C₂'},C2v:{h:4,n:2,c2:1,s:2,i:0,el:'E, C₂, σv(xz), σv′(yz)'},C3v:{h:6,n:3,c2:0,s:3,i:0,el:'E, 2C₃, 3σv'},
+ C4v:{h:8,n:4,c2:1,s:4,i:0,el:'E, 2C₄, C₂, 2σv, 2σd'},C2h:{h:4,n:2,c2:1,s:1,i:1,el:'E, C₂, i, σh'},C3h:{h:6,n:3,c2:0,s:1,i:0,el:'E, C₃, C₃², σh, S₃, S₃⁵'},
+ D3:{h:6,n:3,c2:3,s:0,i:0,el:'E, 2C₃, 3C₂'},D2h:{h:8,n:2,c2:3,s:3,i:1,el:'E, C₂(z), C₂(y), C₂(x), i, σ(xy), σ(xz), σ(yz)'},
+ D3h:{h:12,n:3,c2:3,s:4,i:0,el:'E, 2C₃, 3C₂, σh, 2S₃, 3σv'},D4h:{h:16,n:4,c2:5,s:5,i:1,el:'E, 2C₄, C₂, 2C₂′, 2C₂″, i, 2S₄, σh, 2σv, 2σd'},
+ D5h:{h:20,n:5,c2:5,s:6,i:0,el:'E, 2C₅, 2C₅², 5C₂, σh, 2S₅, 2S₅³, 5σv'},D6h:{h:24,n:6,c2:7,s:7,i:1,el:'E, 2C₆, 2C₃, C₂, 3C₂′, 3C₂″, i, 2S₃, 2S₆, σh, 3σd, 3σv'},
+ D2d:{h:8,n:2,c2:3,s:2,i:0,el:'E, 2S₄, C₂, 2C₂′, 2σd'},D3d:{h:12,n:3,c2:3,s:3,i:1,el:'E, 2C₃, 3C₂, i, 2S₆, 3σd'},D5d:{h:20,n:5,c2:5,s:5,i:1,el:'E, 2C₅, 2C₅², 5C₂, i, 2S₁₀³, 2S₁₀, 5σd'},
+ Td:{h:24,n:3,c2:3,s:6,i:0,el:'E, 8C₃, 3C₂, 6S₄, 6σd'},Oh:{h:48,n:4,c2:9,s:9,i:1,el:'E, 8C₃, 6C₂, 6C₄, 3C₂(=C₄²), i, 6S₄, 8S₆, 3σh, 6σd'},
+ Ih:{h:120,n:5,c2:15,s:15,i:1,el:'E, 12C₅, 12C₅², 20C₃, 15C₂, i, 12S₁₀, 12S₁₀³, 20S₆, 15σ'},
+ 'C∞v':{h:'∞',n:Infinity,i:0,el:'E, 2C∞, ∞σv'},'D∞h':{h:'∞',n:Infinity,i:1,el:'E, 2C∞, ∞σv, i, 2S∞, ∞C₂'}
+};
+const pgHTML=p=>p.replace(/^([CDS])(\d+|∞)?([a-z]*)$/,(m,a,b,c)=>a+(b||c?'<sub>'+(b||'')+(c||'')+'</sub>':'')).replace(/^([TOI])([dh])$/,'$1<sub>$2</sub>');
+const POLAR=p=>/^(C1|Cs|C\d|C\dv|C∞v)$/.test(p);
+const CHIRAL=p=>/^(C1|C\d|D\d)$/.test(p);
+function MOL(){
+ const m=[];
+ const add=(name,f,pg,atoms,o={})=>m.push(Object.assign({name,f,pg,atoms,ax:[0,1,0]},o));
+ add('Water','H_2O','C2v',[A('O',[0,.12,0]),A('H',[.76,-.47,0]),A('H',[-.76,-.47,0])]);
+ add('Ammonia','NH_3','C3v',[A('N',[0,.12,0]),...ring(3,.94,-.28,90).map(p=>A('H',p))]);
+ add('Boron trifluoride','BF_3','D3h',[A('B',[0,0,0]),...ring(3,1.31,0,90).map(p=>A('F',p))]);
+ add('Methane','CH_4','Td',[A('C',[0,0,0]),...tet.map(v=>A('H',sc(v,1.09)))],{ax:[1,1,1]});
+ add('Sulfur hexafluoride','SF_6','Oh',[A('S',[0,0,0]),...[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].map(v=>A('F',sc(v,1.56)))]);
+ add('Phosphorus pentachloride','PCl_5','D3h',[A('P',[0,0,0]),A('Cl',[0,2.12,0]),A('Cl',[0,-2.12,0]),...ring(3,2.02,0,90).map(p=>A('Cl',p))]);
+ add('Xenon tetrafluoride','XeF_4','D4h',[A('Xe',[0,0,0]),...ring(4,1.95,0).map(p=>A('F',p))]);
+ add('Carbon dioxide','CO_2','D∞h',[A('C',[0,0,0]),A('O',[0,1.16,0]),A('O',[0,-1.16,0])]);
+ add('Hydrogen cyanide','HCN','C∞v',[A('H',[0,-1.6,0]),A('C',[0,-.54,0]),A('N',[0,.62,0])]);
+ add('Xenon difluoride','XeF_2','D∞h',[A('Xe',[0,0,0]),A('F',[0,1.98,0]),A('F',[0,-1.98,0])]);
+ add('Ethene','C_2H_4','D2h',[A('C',[.67,0,0]),A('C',[-.67,0,0]),A('H',[1.23,0,.92]),A('H',[1.23,0,-.92]),A('H',[-1.23,0,.92]),A('H',[-1.23,0,-.92])],{ax:[1,0,0]});
+ add('Benzene','C_6H_6','D6h',[...ring(6,1.39,0).map(p=>A('C',p)),...ring(6,2.48,0).map(p=>A('H',p))]);
+ add('Dichloromethane','CH_2Cl_2','C2v',[A('C',[0,0,0]),A('Cl',sc([.816,.577,0],1.77)),A('Cl',sc([-.816,.577,0],1.77)),A('H',sc([0,-.577,.816],1.09)),A('H',sc([0,-.577,-.816],1.09))]);
+ add('Trichloromethane','CHCl_3','C3v',[A('C',[0,0,0]),A('H',[0,1.09,0]),...ring(3,1.67,-.59,90).map(p=>A('Cl',p))]);
+ add('Hydrogen peroxide','H_2O_2','C2',[A('O',[.73,0,0]),A('O',[-.73,0,0]),A('H',[.95,.62,.62]),A('H',[-.95,.62,-.62])]);
+ add('trans-Dinitrogen difluoride','trans-N_2F_2','C2h',[A('N',[.62,0,0]),A('N',[-.62,0,0]),A('F',[1.25,0,1.1]),A('F',[-1.25,0,-1.1])]);
+ add('cis-Dinitrogen difluoride','cis-N_2F_2','C2v',[A('N',[.62,.4,0]),A('N',[-.62,.4,0]),A('F',[1.35,-.7,0]),A('F',[-1.35,-.7,0])]);
+ const eth=(ph2)=>[A('C',[0,.77,0]),A('C',[0,-.77,0]),...ring(3,1.02,1.13,90).map(p=>A('H',p)),...ring(3,1.02,-1.13,90+ph2).map(p=>A('H',p))];
+ add('Ethane (staggered)','C_2H_6','D3d',eth(60));
+ add('Ethane (eclipsed)','C_2H_6','D3h',eth(0));
+ add('Ethane (skew, 20° twist)','C_2H_6','D3',eth(20));
+ const fc=(ph2)=>[A('Fe',[0,0,0]),...ring(5,1.2,1.66,90).map(p=>A('C',p)),...ring(5,2.27,1.66,90).map(p=>A('H',p)),...ring(5,1.2,-1.66,90+ph2).map(p=>A('C',p)),...ring(5,2.27,-1.66,90+ph2).map(p=>A('H',p))];
+ add('Ferrocene (eclipsed)','Fe(η^5-C_5H_5)_2','D5h',fc(0));
+ add('Ferrocene (staggered)','Fe(η^5-C_5H_5)_2','D5d',fc(36));
+ add('Sulfur tetrafluoride','SF_4','C2v',[A('S',[0,0,0]),A('F',[1.64,-.2,0]),A('F',[-1.64,-.2,0]),A('F',[0,-.975,1.205]),A('F',[0,-.975,-1.205])]);
+ add('Chlorine trifluoride','ClF_3','C2v',[A('Cl',[0,0,0]),A('F',[1.69,-.15,0]),A('F',[-1.69,-.15,0]),A('F',[0,-1.6,0])]);
+ add('Bromine pentafluoride','BrF_5','C4v',[A('Br',[0,0,0]),A('F',[0,1.69,0]),...ring(4,1.77,-.18).map(p=>A('F',p))]);
+ add('Sulfur chloride pentafluoride','SF_5Cl','C4v',[A('S',[0,0,0]),A('Cl',[0,2.05,0]),A('F',[0,-1.58,0]),...ring(4,1.58,0).map(p=>A('F',p))]);
+ add('Methanal','HCHO','C2v',[A('C',[0,-.2,0]),A('O',[0,1.0,0]),A('H',[.94,-.79,0]),A('H',[-.94,-.79,0])]);
+ add('Bromochlorofluoromethane','CHFClBr','C1',[A('C',[0,0,0]),A('H',[0,1.09,0]),A('F',sc([.943,-.333,0],1.35)),A('Cl',sc([-.471,-.333,.816],1.77)),A('Br',sc([-.471,-.333,-.816],1.94))],{ax:null});
+ add('Thionyl chloride','SOCl_2','Cs',[A('S',[0,0,0]),A('O',[0,.55,1.33]),A('Cl',[1.55,.45,-.55]),A('Cl',[-1.55,.45,-.55])],{ax:null,pl:[1,0,0],pll:'σ'});
+ add('Allene','C_3H_4','D2d',[A('C',[0,0,0]),A('C',[0,1.31,0]),A('C',[0,-1.31,0]),A('H',[.93,1.87,0]),A('H',[-.93,1.87,0]),A('H',[0,-1.87,.93]),A('H',[0,-1.87,-.93])]);
+ add('Diborane','B_2H_6','D2h',[A('B',[.89,0,0]),A('B',[-.89,0,0]),A('H',[0,.99,0]),A('H',[0,-.99,0]),A('H',[1.47,0,1.04]),A('H',[1.47,0,-1.04]),A('H',[-1.47,0,1.04]),A('H',[-1.47,0,-1.04])],{ax:[1,0,0]});
+ add('Tetrachloroplatinate(II)','[PtCl_4]^2−','D4h',[A('Pt',[0,0,0]),...ring(4,2.31,0).map(p=>A('Cl',p))]);
+ add('Iodine heptafluoride','IF_7','D5h',[A('I',[0,0,0]),A('F',[0,1.79,0]),A('F',[0,-1.79,0]),...ring(5,1.86,0,90).map(p=>A('F',p))]);
+ add('Boric acid','B(OH)_3','C3h',[A('B',[0,0,0]),...ring(3,1.36,0,90).map(p=>A('O',p)),...ring(3,1.85,0,120).map(p=>A('H',p))]);
+ const top=[['H',90],['F',210],['Cl',330]].map(([e,a])=>{const p=[1.0*Math.cos(a*d2r),.36,1.0*Math.sin(a*d2r)];return[e,[p[0],p[1]+.77,p[2]]]});
+ add('1,2-Dichloro-1,2-difluoroethane (anti, meso)','CHClF–CHClF','Ci',[A('C',[0,.77,0]),A('C',[0,-.77,0]),...top.map(([e,p])=>A(e,p)),...top.map(([e,p])=>A(e,p.map(x=>-x)))],{ax:null});
+ const phi=(1+Math.sqrt(5))/2;
+ const icoV=[];for(const s1 of[1,-1])for(const s2 of[1,-1]){icoV.push([0,s1,s2*phi],[s1,s2*phi,0],[s2*phi,0,s1])}
+ add('Dodecahydrododecaborate(2−)','[B_12H_12]^2−','Ih',[...icoV.map(v=>A('B',sc(v,.89))),...icoV.map(v=>A('H',sc(v,.89*2.88/1.693)))],{ax:[0,1,phi]});
+ add('Cubane','C_8H_8','Oh',[...[[1,1,1],[1,1,-1],[1,-1,1],[1,-1,-1],[-1,1,1],[-1,1,-1],[-1,-1,1],[-1,-1,-1]].flatMap(v=>[A('C',sc(v,.78)),A('H',sc(v,2.44/Math.sqrt(3)))])]);
+ add('Hydrogen chloride','HCl','C∞v',[A('H',[0,-1.0,0]),A('Cl',[0,.27,0])]);
+ m.forEach(x=>{ const p=PG[x.pg]; if(x.ax&&!x.axl) x.axl= x.pg==='Td'?'C₃':x.pg==='Oh'?'C₄':x.pg==='Ih'?'C₅':p.n===Infinity?'C∞':'C'+'₀₁₂₃₄₅₆'[p.n]; if(x.pl===undefined&&/h$/.test(x.pg)&&!['Oh','D∞h'].includes(x.pg)){x.pl=x.ax;x.pll='σh'} });
+ return m;
+}
+const MOLS=MOL();
+
+
+const PKEY=()=>'g0303321';
+const P=()=>Object.assign({xp:0,best:{},plays:{},streak:0,lastPlay:'',badges:[]},store(PKEY())||{});
+const GAMES={
+ ch3:{title:'Chapter 3 · Introduction to molecular symmetry',short:'Ch 3 · Molecular symmetry',items:[
+  {id:'hs-pg',ic:'🕵️',name:'Point Group Detective',desc:'Rotate a 3D molecule and work through the point-group flowchart one decision at a time.',bg:'linear-gradient(140deg,#3b2c83,#6741d9)',deco:'D₃h'},
+  {id:'hs-el',ic:'🎯',name:'Symmetry Element Hunter',desc:'How many C₂ axes? Is there an i? Count mirror planes on a 3D model, then reveal them.',bg:'linear-gradient(140deg,#0b469b,#19a596)',deco:'σ'},
+  {id:'hs-mem',ic:'🃏',name:'Point Group Memory',desc:'Flip cards to pair each molecule with its point group, against the clock.',bg:'linear-gradient(140deg,#c2255c,#f06595)',deco:'C₂v'},
+  {id:'hs-con',ic:'🔬',name:'Symmetry Consequences',desc:'Polar? Chiral? How many vibrational modes? IR or Raman? Use symmetry to decide.',bg:'linear-gradient(140deg,#e8590c,#f2a33a)',deco:'3N−6'},
+  {id:'hs-op',ic:'🎬',name:'Operation Spotter',desc:'Watch a symmetry operation play out on numbered atoms in 3D. Was it a C₃, σv, i or S₄?',bg:'linear-gradient(140deg,#1864ab,#4dabf7)',deco:'S₄'}]},
+ ch19:{title:'Chapter 19 · d-Block metal chemistry: general considerations',short:'Ch 19 · d-Block chemistry',items:[
+  {id:'hs-cfg',ic:'⚛️',name:'Configuration Builder',desc:'Fill the 3d and 4s boxes for metals and ions. Hund’s rule, unpaired electrons, μ(spin-only).',bg:'linear-gradient(140deg,#1c7ed6,#22b8cf)',deco:'3d⁶'},
+  {id:'hs-geo',ic:'🧊',name:'Geometry Lab',desc:'Identify coordination number and geometry from 3D models, from linear (CN 2) to tricapped trigonal prism (CN 9).',bg:'linear-gradient(140deg,#2f9e44,#82c91e)',deco:'Oₕ'},
+  {id:'hs-iso',ic:'🪞',name:'Isomer Detective',desc:'Ionization, hydration, coordination, linkage or polymerization? cis/trans or fac/mer in 3D?',bg:'linear-gradient(140deg,#862e9c,#cc5de8)',deco:'fac'},
+  {id:'hs-ox',ic:'⚡',name:'Oxidation State Rush',desc:'Oxidation state and dⁿ count for 28 complexes, with combo bonuses.',bg:'linear-gradient(140deg,#c92a2a,#ff6b6b)',deco:'d⁸'},
+  {id:'hs-bld',ic:'🧩',name:'Isomer Builder',desc:'Tap ligands on a 3D octahedron or square plane to build cis, trans, fac and mer isomers.',bg:'linear-gradient(140deg,#5f3dc4,#9775fa)',deco:'mer'},
+  {id:'hs-lig',ic:'🦀',name:'Ligand Lab',desc:'Denticity, charge, ambidentate ligands, chelates, and counting coordination numbers.',bg:'linear-gradient(140deg,#087f5b,#38d9a9)',deco:'en'},
+  {id:'hs-name',ic:'🏷️',name:'Name That Complex',desc:'Choose the correct IUPAC name: ligand order, -ato endings, bis/tris, oxidation states.',bg:'linear-gradient(140deg,#d9480f,#ffa94d)',deco:'-ate'}]}
+};
+const ALL=[...GAMES.ch3.items,...GAMES.ch19.items];
+function hdr(){ $('#hxp').textContent='⭐ '+P().xp+' XP'; $('#snd').textContent=soundOn?'🔊':'🔇'; }
+function finish(id,r){
+  const p=P(),td=today(),xp=Math.max(5,Math.round(r.xp));p.xp+=xp;const nb=r.score>(p.best[id]||0);if(nb)p.best[id]=r.score;p.plays[id]=(p.plays[id]||0)+1;
+  if(p.lastPlay!==td){const dn=s=>Math.floor(new Date(s+'T12:00:00')/864e5);p.streak=p.lastPlay&&dn(td)-dn(p.lastPlay)===1?(p.streak||0)+1:1;p.lastPlay=td}
+  store(PKEY(),p);hdr();
+  const g=ALL.find(x=>x.id===id),ratio=r.total?r.correct/r.total:0,[e,h]=ratio>=.85?['🏆','Outstanding!']:ratio>=.5?['🎉','Good work!']:['📘','Review the chapter and try again'];
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="res"><div class="e">${e}</div><h2>${h}</h2><div class="sub">${esc(g.name)}</div><div class="sc">${r.score}</div><div class="sub">score · ${r.correct}/${r.total} correct</div>${nb&&r.score?'<div class="sub" style="color:var(--amber);font-weight:800;margin-top:6px">⭐ New personal best</div>':''}<div><span class="xpgain">+${xp} XP</span></div><div class="row"><button class="btn ghost" data-a="home">Games</button><button class="btn" data-a="again">↻ Play again</button></div></div>`;
+  document.body.appendChild(m);if(ratio>=.5||nb){confetti();SFX.win()}
+  m.onclick=ev=>{const a=ev.target.closest('[data-a]');if(!a)return;m.remove();a.dataset.a==='home'?go('home'):route()};
+}
+
+/* =====================================================================
+   ROUTING + HOME
+   ===================================================================== */
+const app=$('#app');let cleanup=null,chap=store('g0303321ch')||'ch3';
+function go(v){if(location.hash==='#'+v)route();else location.hash=v}
+function route(){if(cleanup){try{cleanup()}catch(e){}cleanup=null}killViewers();document.querySelectorAll('.modal').forEach(m=>m.remove());scrollTo(0,0);
+  const h=(location.hash||'#home').slice(1),g=ALL.find(x=>x.id===h);if(g)GAME[h]();else if(h==='learn-isomers')learnIsomers();else{if(h==='ch3'||h==='ch19')chap=h;home()}hdr()}
+addEventListener('hashchange',route);
+function home(){
+  const p=P(),G=GAMES[chap];
+  app.innerHTML=`<section class="hero"><h1>Symmetry and complexes: the games</h1><p>Games for <b>Chapter 3</b> (molecular symmetry) and <b>Chapter 19</b> (d-block complexes). Every model turns. Drag it and look for the symmetry.</p><canvas id="hc"></canvas></section>
+  <div class="tabs">${Object.entries(GAMES).map(([k,v])=>`<button class="tab ${k===chap?'on':''}" data-ch="${k}">${esc(v.short)}<small>${v.items.length} games</small></button>`).join('')}</div>
+  <h3 style="margin:4px 0 12px">${esc(G.title)}</h3>
+  ${chap==='ch19'?`<button class="study" data-go="learn-isomers"><span class="si">📖</span><span><b>Study guide: Isomerism in 3D</b><small>Structural isomers · cis/trans · fac/mer · Δ/Λ · isomer counts · lab tests · interactive builder</small></span><span class="sa">Open →</span></button>`:''}
+  <div class="games">${G.items.map(g=>`<button class="g" style="background:${g.bg}" data-go="${g.id}"><span class="deco">${g.deco}</span><span class="sec">${chap==='ch3'?'Chapter 3':'Chapter 19'}</span><span class="ic">${g.ic}</span><h3>${esc(g.name)}</h3><p>${esc(g.desc)}</p><span class="meta"><span>Best: ${p.best[g.id]||0}</span><span>${p.plays[g.id]||0} plays</span></span></button>`).join('')}</div>
+  <div class="tips">${chap==='ch3'?`<div class="card"><h4>🧭 The flowchart</h4><p>Linear? → special group (T<sub>d</sub>, O<sub>h</sub>, I<sub>h</sub>)? → C<sub>n</sub>? → n C<sub>2</sub> ⊥ C<sub>n</sub>? → σ<sub>h</sub>? → nσ<sub>d</sub> / nσ<sub>v</sub>?</p></div><div class="card"><h4>⚡ Polar &amp; chiral</h4><p>Polar only in C<sub>1</sub>, C<sub>s</sub>, C<sub>n</sub>, C<sub>nv</sub>. Chiral only if there is no S<sub>n</sub> (so no σ and no i).</p></div><div class="card"><h4>🎵 Vibrations</h4><p>3N − 6 modes (non-linear), 3N − 5 (linear). With a centre of symmetry, no mode is both IR and Raman active.</p></div>`
+  :`<div class="card"><h4>⚛️ Ions lose 4s first</h4><p>Fe: [Ar]3d⁶4s² → Fe²⁺: [Ar]3d⁶. dⁿ = group number − oxidation state.</p></div><div class="card"><h4>🧊 Geometry</h4><p>CN 4 can be tetrahedral or square planar (d⁸!). CN 5 can be trigonal bipyramidal or square-based pyramidal.</p></div><div class="card"><h4>🪞 Isomers</h4><p>Structural isomers differ in their bonds. Stereoisomers have the same bonds but a different spatial arrangement (cis/trans, fac/mer, Δ/Λ).</p></div>`}</div>`;
+  app.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{chap=b.dataset.ch;store('g0303321ch',chap);route()});
+  Viewer($('#hc'),pick(MOLS.filter(m=>m.atoms.length>=5&&m.atoms.length<=16)),{tilt:.3});
+}
+function shell(id,extra=''){const g=ALL.find(x=>x.id===id);app.innerHTML=`<div class="gh"><button class="btn ghost" data-go="home">←</button><h2>${g.ic} ${esc(g.name)}</h2>${extra}</div><div id="gm"></div>`;return $('#gm')}
+function mcq(el,opts,correct,onDone,{one=false,render=x=>x}={}){
+  el.innerHTML=`<div class="opts ${one?'one':''}">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${render(o)}</button>`).join('')}</div>`;
+  let lock=false;el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(lock)return;lock=true;const o=opts[+b.dataset.i],ok=String(o)===String(correct);
+    b.classList.add(ok?'ok':'no');if(!ok)el.querySelectorAll('.opt').forEach(x=>{if(String(opts[+x.dataset.i])===String(correct))x.classList.add('ok')});ok?SFX.ok():SFX.no();onDone(ok,o)});
+}
+const numOpts=(c,min=0)=>{const s=new Set([c]);const d=[1,-1,2,-2,3,4,-3,5];for(const k of shuffle(d)){if(s.size>=4)break;if(c+k>=min)s.add(c+k)}return shuffle([...s])};
+
+const GAME={};
+/* =====================================================================
+   CH 3 · GAME 1: Point Group Detective
+   ===================================================================== */
+function steps(pg){
+  const s=[],YN=['Yes','No'],lin=pg==='C∞v'||pg==='D∞h';
+  s.push({q:'Is the molecule linear?',a:lin?'Yes':'No',o:YN,why:lin?'All atoms lie on one line.':'The atoms do not all lie on one line.'});
+  if(lin){s.push({q:'Does it have a centre of inversion (i)?',a:pg==='D∞h'?'Yes':'No',o:YN,why:pg==='D∞h'?'The two ends are identical, so i exists → D∞h.':'The two ends differ, so there is no i → C∞v.'});return s}
+  const sp=['Td','Oh','Ih'].includes(pg);
+  s.push({q:'Does it belong to a special high-symmetry group (tetrahedral, octahedral or icosahedral: several C₃ axes)?',a:sp?'Yes':'No',o:YN,why:sp?'It has several C₃ axes, so it is a cubic or icosahedral group.':'It does not have several high-order axes.'});
+  if(sp){s.push({q:'Which special group?',a:pg,o:['Td','Oh','Ih'],why:{Td:'Tetrahedral: 4 C₃, 3 C₂ (S₄) axes, 6 σd and no i.',Oh:'Octahedral or cubic: 3 C₄ axes and i.',Ih:'Icosahedral: 6 C₅ axes.'}[pg]});return s}
+  const n=PG[pg].n;
+  s.push({q:'Does it have a proper rotation axis Cₙ with n ≥ 2?',a:n>=2?'Yes':'No',o:YN,why:n>=2?'Yes, there is at least one Cₙ (n ≥ 2).':'No. Rotating by any angle less than 360° gives a different arrangement.'});
+  if(n<2){s.push({q:'Does it have a mirror plane (σ)?',a:pg==='Cs'?'Yes':'No',o:YN,why:pg==='Cs'?'Yes, one mirror plane → Cs.':'No mirror plane.'});
+    if(pg!=='Cs')s.push({q:'Does it have a centre of inversion (i)?',a:pg==='Ci'?'Yes':'No',o:YN,why:pg==='Ci'?'Each atom has an identical partner directly opposite through the centre → Ci.':'No i, and no other element apart from E → C1.'});return s}
+  s.push({q:'What is the principal axis (the highest-order Cₙ)?',a:'C'+n,o:['C2','C3','C4','C5','C6'],why:`The principal axis is C${n}.`});
+  const D=pg[0]==='D';
+  s.push({q:`Are there ${n} C₂ axes perpendicular to the principal axis?`,a:D?'Yes':'No',o:YN,why:D?`Yes: ${n} ⊥C₂ axes → a D group.`:'No perpendicular C₂ axes → a C (or S) group.'});
+  const h=pg.endsWith('h');
+  s.push({q:'Is there a horizontal mirror plane (σh, perpendicular to the principal axis)?',a:h?'Yes':'No',o:YN,why:h?`Yes, σh → ${pg}.`:'No σh.'});
+  if(!h){ if(D) s.push({q:`Are there ${n} dihedral mirror planes (σd, containing the principal axis and bisecting the C₂ axes)?`,a:pg.endsWith('d')?'Yes':'No',o:YN,why:pg.endsWith('d')?`Yes → ${pg}.`:`No σd → ${pg}.`});
+    else{ s.push({q:`Are there ${n} vertical mirror planes (σv, containing the principal axis)?`,a:pg.endsWith('v')?'Yes':'No',o:YN,why:pg.endsWith('v')?`Yes → ${pg}.`:'No σv.'});
+      if(!pg.endsWith('v'))s.push({q:`Is there an S${2*n} axis collinear with the principal axis?`,a:'No',o:YN,why:`No → ${pg}.`});}}
+  return s;
+}
+const pgOpt=o=>/^[CDTOI]/.test(o)&&o.length<=4&&o!=='Yes'?pgHTML(o):o;
+GAME['hs-pg']=function(){
+  const N=6,set=shuffle(MOLS).slice(0,N);let k=0,score=0,correct=0,total=0,t0=Date.now();
+  const el=shell('hs-pg',`<span class="pill" id="rd"></span><span class="pill">⭐ <span id="sc">0</span></span>`);
+  function load(){
+    const m=set[k],S=steps(m.pg);let si=0,mist=0;killViewers();
+    $('#rd').textContent=`Molecule ${k+1}/${N}`;
+    el.innerHTML=`<div class="split"><div class="stage">${viewerHTML('cv',m.ax||m.pl?'<button id="rv" disabled>Show element</button>':'')}<div class="mname">${fm(m.f)}</div><div class="msub">${esc(m.name)}</div></div>
+      <div class="stage"><div class="qs">Flowchart</div><div class="trail" id="tr"></div><div id="qq"></div><div id="ans"></div><div id="ex"></div></div></div>`;
+    const v=Viewer($('#cv'),m);
+    const rv=$('#rv');if(rv)rv.onclick=()=>{v.setShow(!v.show);rv.classList.toggle('on',v.show)};
+    function ask(){
+      const st=S[si];$('#qq').innerHTML=`<div class="q">${esc(st.q)}</div>`;
+      mcq($('#ans'),st.o,st.a,(ok,o)=>{total++;if(ok){correct++;score+=20}else mist++;$('#sc').textContent=score;
+        $('#tr').insertAdjacentHTML('beforeend',`<div class="step ${ok?'':'x'}"><b>${ok?'✔':'✘'} ${esc(st.q.replace(/\s*\(.*?\)\s*/g,' ').slice(0,60))}</b><span>→ ${pgOpt(st.a)}${ok?'':'. '+esc(st.why)}</span></div>`);
+        si++;setTimeout(()=>{if(si<S.length)ask();else done()},ok?450:1500)},{render:pgOpt});
+    }
+    function done(){
+      const bonus=mist?0:40;score+=bonus;$('#sc').textContent=score;if(rv){rv.disabled=false;v.setShow(true);rv.classList.add('on')}
+      $('#qq').innerHTML=`<div class="q">Point group</div><div class="pgbig">${pgHTML(m.pg)}</div>${bonus?'<span class="pill" style="margin-left:8px">Perfect path +40</span>':''}`;
+      $('#ans').innerHTML=`<div class="expl"><b>Symmetry elements:</b> ${PG[m.pg].el}<br><b>Order h</b> = ${PG[m.pg].h}${m.ax?' · <span style="color:#f2a33a;font-weight:800">dashed line</span> = principal axis':''}${m.pl?' · <span style="color:#6741d9;font-weight:800">plane</span> = '+(m.pll||'σ'):''}</div><div class="row"><button class="btn" id="nx">${k+1<N?'Next molecule →':'Finish'}</button></div>`;
+      if(!mist){SFX.win();confetti(50)}
+      $('#nx').onclick=()=>{k++;k<N?load():finish('hs-pg',{score,correct,total,xp:score/8,seconds:Math.round((Date.now()-t0)/1000)})};
+    }
+    ask();
+  }
+  load();
+};
+
+/* =====================================================================
+   CH 3 · GAME 2: Symmetry Element Hunter
+   ===================================================================== */
+GAME['hs-el']=function(){
+  const pool=MOLS.filter(m=>!/∞/.test(m.pg)),N=8;let k=0,score=0,correct=0,t0=Date.now();
+  const el=shell('hs-el',`<span class="pill" id="rd"></span><span class="pill">⭐ <span id="sc">0</span></span>`);
+  const used=new Set();
+  function q(){
+    let m;do{m=pick(pool)}while(used.has(m.name)&&used.size<pool.length);used.add(m.name);const p=PG[m.pg];
+    const types=[['i',`Does ${m.name} have a centre of inversion (i)?`,p.i?'Yes':'No',['Yes','No']],
+      ['s',`How many mirror planes (σ) does ${m.name} have?`,p.s,numOpts(p.s)],
+      ['c2',`How many C₂ axes does ${m.name} have in total?`,p.c2,numOpts(p.c2)],
+      ['n',`What is the highest-order proper rotation axis in ${m.name}?`,p.n<2?'none':'C'+p.n,['none','C2','C3','C4','C5','C6']],
+      ['h',`${m.name} belongs to ${m.pg}. What is the order (h) of this point group?`,p.h,numOpts(p.h,1)]];
+    const T=pick(types);
+    $('#rd').textContent=`Question ${k+1}/${N}`;killViewers();
+    el.innerHTML=`<div class="split"><div class="stage">${viewerHTML('cv','<button id="rv" disabled>Reveal</button>')}<div class="mname">${fm(m.f)}</div><div class="msub">${esc(m.name)}</div></div>
+      <div class="stage"><div class="qs">Find the symmetry</div><div class="q">${esc(T[1]).replace(m.pg,pgHTML(m.pg))}</div><div id="ans"></div><div id="ex"></div></div></div>`;
+    const v=Viewer($('#cv'),m),rv=$('#rv');rv.onclick=()=>{v.setShow(!v.show);rv.classList.toggle('on',v.show)};
+    mcq($('#ans'),T[3],T[2],ok=>{if(ok){correct++;score+=100}$('#sc').textContent=score;rv.disabled=false;if(m.ax||m.pl){v.setShow(true);rv.classList.add('on')}
+      $('#ex').innerHTML=`<div class="expl"><b>${pgHTML(m.pg)}</b>: ${p.el}</div><div class="row"><button class="btn" id="nx">${k+1<N?'Next →':'Finish'}</button></div>`;
+      $('#nx').onclick=()=>{k++;k<N?q():finish('hs-el',{score,correct,total:N,xp:score/8,seconds:Math.round((Date.now()-t0)/1000)})}},{render:pgOpt});
+  }
+  q();
+};
+
+/* =====================================================================
+   CH 3 · GAME 3: Point Group Memory
+   ===================================================================== */
+GAME['hs-mem']=function(){
+  const byPg={};shuffle(MOLS).forEach(m=>{if(!byPg[m.pg])byPg[m.pg]=m});
+  const pgs=shuffle(Object.keys(byPg)).slice(0,6);
+  const dupF=new Set(MOLS.map(m=>m.f).filter((f,i,a)=>a.indexOf(f)!==i));
+  const cards=shuffle(pgs.flatMap(p=>{const m=byPg[p],tag=dupF.has(m.f)?`<br><small style="font-size:11px;font-weight:600;color:var(--ink3)">${esc((m.name.match(/\((.*?)\)/)||[,''])[1])}</small>`:'';return[{k:p,t:'m',h:fm(m.f)+tag},{k:p,t:'p',h:pgHTML(p)}]}));
+  let open=[],pairs=0,moves=0,t0=Date.now(),lock=false;
+  const el=shell('hs-mem',`<span class="pill">⏱ <span id="tm">0</span>s</span><span class="pill">Moves <span id="mv">0</span></span>`);
+  el.innerHTML=`<div class="stage"><p style="text-align:center;margin:0 0 14px;color:var(--ink2)">Match each <b>molecule</b> with its <b>point group</b>.</p><div class="mem">${cards.map((c,i)=>`<button class="mc" data-i="${i}"><div class="in"><div class="fa">?</div><div class="ba ${c.t==='p'?'pg':''}">${c.h}</div></div></button>`).join('')}</div></div>`;
+  const iv=setInterval(()=>{$('#tm').textContent=Math.round((Date.now()-t0)/1000)},500);cleanup=()=>clearInterval(iv);
+  el.querySelectorAll('.mc').forEach(b=>b.onclick=()=>{if(lock||b.classList.contains('up')||b.classList.contains('done'))return;b.classList.add('up');SFX.tick();open.push(b);
+    if(open.length===2){moves++;$('#mv').textContent=moves;const[a,c]=open.map(x=>cards[+x.dataset.i]);
+      if(a.k===c.k&&a.t!==c.t){open.forEach(x=>{x.classList.remove('up');x.classList.add('done')});open=[];pairs++;SFX.ok();
+        if(pairs===6){clearInterval(iv);const secs=Math.round((Date.now()-t0)/1000),score=Math.max(100,1200-moves*40-secs*5);setTimeout(()=>finish('hs-mem',{score,correct:6,total:6,xp:score/12,seconds:secs}),600)}}
+      else{lock=true;SFX.no();setTimeout(()=>{open.forEach(x=>x.classList.remove('up'));open=[];lock=false},900)}}});
+};
+
+/* =====================================================================
+   CH 3 · GAME 4: Symmetry Consequences
+   ===================================================================== */
+const VIB=[
+ ['How many fundamental vibrational modes does CO₂ (linear) have?','4',['3','4','5','6'],'3N − 5 = 9 − 5 = 4 (two of them are the degenerate bends).'],
+ ['Which vibrational mode of CO₂ is IR inactive?','Symmetric stretch',['Symmetric stretch','Asymmetric stretch','Bending (deformation)','None'],'The symmetric stretch does not change the dipole moment, so it is IR inactive (but Raman active).'],
+ ['A vibrational mode is IR active if it…','changes the molecular dipole moment',['changes the molecular dipole moment','changes the polarizability','is totally symmetric','is degenerate'],'IR selection rule: the dipole moment must change during the vibration.'],
+ ['A vibrational mode is Raman active if it…','changes the polarizability',['changes the polarizability','changes the dipole moment','is antisymmetric to i','has B symmetry'],'Raman selection rule: the polarizability must change.'],
+ ['The rule of mutual exclusion applies to molecules that…','have a centre of symmetry (i)',['have a centre of symmetry (i)','are polar','are chiral','are linear only'],'For centrosymmetric molecules, no mode can be both IR and Raman active.'],
+ ['SO₂ (C₂v) has 3 vibrational modes (2A₁ + B₂). How many are IR active?','3',['1','2','3','0'],'In C₂v, A₁ (z) and B₂ (y) both transform like a dipole component, so all three are IR active.'],
+ ['BF₃ (D₃h): A₁′ + A₂″ + 2E′. How many IR-active fundamental bands are expected?','3',['2','3','4','6'],'A₂″ (z) and E′ (x,y) are IR active: A₂″ + 2E′ → 3 bands. A₁′ is IR inactive.'],
+ ['CH₄ (Td): A₁ + E + 2T₂. How many IR-active fundamentals are observed?','2',['1','2','3','4'],'Only the T₂ modes (which transform like x,y,z) are IR active → 2 bands.'],
+ ['In a character table, the character under E equals…','the degeneracy of the representation',['the degeneracy of the representation','the order of the group','the number of classes','always 1'],'χ(E) = dimension of the representation: 1 for A/B, 2 for E, 3 for T.'],
+ ['The Mulliken subscript “g” means the representation is…','symmetric with respect to inversion',['symmetric with respect to inversion','antisymmetric with respect to inversion','doubly degenerate','symmetric with respect to σh'],'g = gerade (symmetric under i); u = ungerade.'],
+ ['Mulliken label “E” (not the identity) denotes a…','doubly degenerate representation',['doubly degenerate representation','totally symmetric representation','triply degenerate representation','representation antisymmetric to Cₙ'],'A/B = 1-D, E = 2-D, T = 3-D.'],
+ ['A molecule is chiral if it does not possess…','an Sₙ axis (including σ = S₁ and i = S₂)',['an Sₙ axis (including σ = S₁ and i = S₂)','a C₂ axis','a principal axis','a centre of mass'],'Chirality requires no improper rotation axis.'],
+ ['Which of these point groups can contain a polar molecule?','C₃v',['C₃v','D₃h','Td','D₂h'],'Polar molecules belong only to C₁, Cs, Cₙ or Cₙv.'],
+ ['How many vibrational degrees of freedom does a non-linear molecule with N atoms have?','3N − 6',['3N − 6','3N − 5','3N','3N − 3'],'3N total − 3 translations − 3 rotations.']
+];
+GAME['hs-con']=function(){
+  const N=10;let k=0,score=0,correct=0,t0=Date.now();
+  const el=shell('hs-con',`<span class="pill" id="rd"></span><span class="pill">⭐ <span id="sc">0</span></span>`);
+  const vib=shuffle(VIB);let vi=0;
+  function q(){
+    $('#rd').textContent=`Question ${k+1}/${N}`;killViewers();
+    const kind=k%3===2?'vib':pick(['polar','chiral','modes']);
+    let html,Q,ans,opts,why,m=null;
+    if(kind==='vib'){const v=vib[vi++%vib.length];Q=v[0];ans=v[1];opts=shuffle(v[2]);why=v[3];html=`<div class="stage" style="max-width:720px;margin:0 auto"><div class="qs">Vibrational spectroscopy &amp; character tables</div><div class="q">${esc(Q)}</div><div id="ans"></div><div id="ex"></div></div>`}
+    else{m=pick(MOLS);const N3=m.atoms.length,lin=/∞/.test(m.pg);
+      if(kind==='polar'){Q=`${m.name} belongs to ${m.pg}. Is it polar (does it have a permanent dipole moment)?`;ans=POLAR(m.pg)?'Polar':'Non-polar';opts=['Polar','Non-polar'];why=POLAR(m.pg)?`${m.pg} is a C₁, Cs, Cₙ or Cₙv group, so a dipole is allowed (it lies along the principal axis or in the mirror plane).`:`In ${m.pg} the symmetry cancels any dipole. Only C₁, Cs, Cₙ and Cₙv molecules can be polar.`}
+      else if(kind==='chiral'){Q=`${m.name} belongs to ${m.pg}. Is it chiral?`;ans=CHIRAL(m.pg)?'Chiral':'Achiral';opts=['Chiral','Achiral'];why=CHIRAL(m.pg)?`${m.pg} contains only proper rotations, with no σ, i or Sₙ, so it is chiral.`:`${m.pg} contains an improper axis (σ = S₁, i = S₂ or Sₙ), so its mirror image can be superimposed.`}
+      else{const c=lin?3*N3-5:3*N3-6;Q=`How many vibrational modes does ${m.name} (${N3} atoms${lin?', linear':''}) have?`;ans=c;opts=numOpts(c,1);why=`${lin?'Linear: 3N − 5':'Non-linear: 3N − 6'} = ${3*N3} − ${lin?5:6} = ${c}.`}
+      html=`<div class="split"><div class="stage">${viewerHTML('cv')}<div class="mname">${fm(m.f)}</div><div class="msub">${esc(m.name)} · ${pgHTML(m.pg)}</div></div><div class="stage"><div class="qs">${kind==='modes'?'Vibrational modes':kind==='polar'?'Polarity':'Chirality'}</div><div class="q">${esc(Q).replace(m.pg,pgHTML(m.pg))}</div><div id="ans"></div><div id="ex"></div></div></div>`}
+    el.innerHTML=html;if(m)Viewer($('#cv'),m);
+    mcq($('#ans'),opts,ans,ok=>{if(ok){correct++;score+=100}$('#sc').textContent=score;
+      $('#ex').innerHTML=`<div class="expl">${esc(why)}</div><div class="row"><button class="btn" id="nx">${k+1<N?'Next →':'Finish'}</button></div>`;
+      $('#nx').onclick=()=>{k++;k<N?q():finish('hs-con',{score,correct,total:N,xp:score/8,seconds:Math.round((Date.now()-t0)/1000)})}},{one:kind==='vib'});
+  }
+  q();
+};
+
+/* =====================================================================
+   CH 19 · GAME 1: Configuration Builder
+   ===================================================================== */
+const GRP={Sc:3,Ti:4,V:5,Cr:6,Mn:7,Fe:8,Co:9,Ni:10,Cu:11,Zn:12};
+const NEUT={Sc:[1,2],Ti:[2,2],V:[3,2],Cr:[5,1],Mn:[5,2],Fe:[6,2],Co:[7,2],Ni:[8,2],Cu:[10,1],Zn:[10,2]};
+const CFG=[...Object.keys(NEUT).map(e=>({sp:e,d:NEUT[e][0],s:NEUT[e][1]})),
+ ...[['Sc',3],['Ti',3],['Ti',4],['V',2],['V',3],['Cr',2],['Cr',3],['Mn',2],['Mn',3],['Fe',2],['Fe',3],['Co',2],['Co',3],['Ni',2],['Cu',1],['Cu',2],['Zn',2]].map(([e,q])=>({sp:e,q,d:GRP[e]-q,s:0}))];
+GAME['hs-cfg']=function(){
+  const N=8,set=shuffle(CFG.filter(c=>!c.q)).slice(0,3).concat(shuffle(CFG.filter(c=>c.q)).slice(0,5));let k=0,score=0,correct=0,t0=Date.now();
+  const el=shell('hs-cfg',`<span class="pill" id="rd"></span><span class="pill">⭐ <span id="sc">0</span></span>`);
+  function load(){
+    const c=set[k],lab=c.sp+(c.q?`<sup>${c.q>1?c.q:''}+</sup>`:'');let d=[0,0,0,0,0],s=0,tries=0;
+    $('#rd').textContent=`${k+1}/${N}`;
+    el.innerHTML=`<div class="stage" style="max-width:760px;margin:0 auto"><div class="qs" style="text-align:center">Ground-state configuration (gas phase)</div><div class="ion">${lab}</div><div class="msub">Z = ${18+GRP[c.sp]} · tap a box to add ↑, then ↑↓, then clear</div>
+      <div class="orbs"><div class="ob"><div class="lbl">[Ar]</div></div><div class="ob"><div class="boxes" id="db"></div><div class="lbl">3d</div></div><div class="ob"><div class="boxes" id="sb"></div><div class="lbl">4s</div></div></div>
+      <div class="mini"><span>Unpaired electrons:</span><span class="step3"><button data-u="-1">−</button><b id="uv">0</b><button data-u="1">+</button></span></div>
+      <div class="row" style="justify-content:center"><button class="btn" id="ck">Check</button></div><div class="fb" id="fb" style="text-align:center"></div><div id="ex"></div></div>`;
+    let un=0;
+    const sym=n=>n===0?'':n===1?'↑':'↑↓';
+    const draw=()=>{$('#db').innerHTML=d.map((n,i)=>`<button class="bx" data-d="${i}">${sym(n)}</button>`).join('');$('#sb').innerHTML=`<button class="bx" data-s="1">${sym(s)}</button>`;$('#uv').textContent=un};
+    draw();
+    el.querySelector('.orbs').onclick=e=>{const b=e.target.closest('.bx');if(!b)return;SFX.tick();if(b.dataset.d!==undefined){const i=+b.dataset.d;d[i]=(d[i]+1)%3}else s=(s+1)%3;draw()};
+    el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{un=Math.max(0,Math.min(6,un+ +b.dataset.u));draw()});
+    $('#ck').onclick=()=>{
+      const dn=d.reduce((a,b)=>a+b,0),hund=!(d.some(x=>x===2)&&d.some(x=>x===0)),trueUn=(c.d<=5?c.d:10-c.d)+(c.s===1?1:0);
+      const okCfg=dn===c.d&&s===c.s,okH=hund,okU=un===trueUn;
+      const str=`[Ar]3d<sup>${c.d}</sup>${c.s?`4s<sup>${c.s}</sup>`:''}`;
+      if(okCfg&&okH&&okU){const pts=tries?60:100;score+=pts;correct++;$('#sc').textContent=score;SFX.ok();confetti(40);
+        const mu=Math.sqrt(trueUn*(trueUn+2)).toFixed(2);
+        $('#fb').className='fb ok';$('#fb').innerHTML=`✔ ${lab}: ${str} · +${pts}`;
+        $('#ex').innerHTML=`<div class="expl">${trueUn?`<b>Paramagnetic</b>: ${trueUn} unpaired electron${trueUn>1?'s':''}, μ(spin-only) = √(n(n+2)) = <b>${mu} μB</b>.`:'<b>Diamagnetic</b>: all electrons paired.'} ${c.q?'First-row ions lose their 4s electrons before 3d.':c.sp==='Cr'||c.sp==='Cu'?'Cr and Cu are the exceptions: a half-filled or filled 3d sub-shell with 4s¹.':''}</div><div class="row" style="justify-content:center"><button class="btn" id="nx">${k+1<N?'Next →':'Finish'}</button></div>`;
+        $('#ck').disabled=true;$('#nx').onclick=()=>{k++;k<N?load():finish('hs-cfg',{score,correct,total:N,xp:score/8,seconds:Math.round((Date.now()-t0)/1000)})};
+      }else{tries++;SFX.no();$('#fb').className='fb no';
+        $('#fb').innerHTML=!okCfg?(c.q?`Check the electron count: ${c.sp} has ${GRP[c.sp]} valence electrons; remove ${c.q}, starting with 4s.`:'Check the electron count and which sub-shell they go into.'):!okH?'Hund’s rule: put one electron in each 3d orbital before pairing.':'Count the unpaired electrons again.';
+        if(tries>=3){$('#fb').innerHTML+=`<br>Answer: ${str}, ${trueUn} unpaired`;$('#ck').disabled=true;$('#ex').innerHTML=`<div class="row" style="justify-content:center"><button class="btn" id="nx">${k+1<N?'Next →':'Finish'}</button></div>`;$('#nx').onclick=()=>{k++;k<N?load():finish('hs-cfg',{score,correct,total:N,xp:score/8,seconds:Math.round((Date.now()-t0)/1000)})}}}
+    };
+  }
+  load();
+};
+
+/* =====================================================================
+   CH 19 · GAME 2: Geometry Lab
+   ===================================================================== */
+const oct=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+const dod=(()=>{const a=36.9*d2r,b=69.5*d2r;return[[Math.sin(a),Math.cos(a),0],[-Math.sin(a),Math.cos(a),0],[0,-Math.cos(a),Math.sin(a)],[0,-Math.cos(a),-Math.sin(a)],[0,Math.cos(b),Math.sin(b)],[0,Math.cos(b),-Math.sin(b)],[Math.sin(b),-Math.cos(b),0],[-Math.sin(b),-Math.cos(b),0]]})();
+const GEO=[
+ ['linear',2,'[Ag(NH_3)_2]^+','Ag','N',[[0,1,0],[0,-1,0]]],
+ ['trigonal planar',3,'[HgI_3]^−','Hg','I',ring(3,1,0,90)],
+ ['tetrahedral',4,'[MnO_4]^−','Mn','O',tet],
+ ['tetrahedral',4,'[CoCl_4]^2−','Co','Cl',tet],
+ ['square planar',4,'[PtCl_4]^2−','Pt','Cl',ring(4,1,0)],
+ ['square planar',4,'[Ni(CN)_4]^2−','Ni','C',ring(4,1,0)],
+ ['trigonal bipyramidal',5,'[Fe(CO)_5]','Fe','C',[[0,1,0],[0,-1,0],...ring(3,1,0,90)]],
+ ['square-based pyramidal',5,'[VO(acac)_2]','V','O',[[0,.8,0],...ring(4,1,-.2).map(v=>{const n=Math.hypot(...v);return v.map(x=>x/n)})]],
+ ['octahedral',6,'[Co(NH_3)_6]^3+','Co','N',oct],
+ ['octahedral',6,'[Fe(CN)_6]^4−','Fe','C',oct],
+ ['trigonal prismatic',6,'[Re(S_2C_2Ph_2)_3]','Re','S',[...ring(3,.8,.6,90),...ring(3,.8,-.6,90)]],
+ ['pentagonal bipyramidal',7,'[V(CN)_7]^4−','V','C',[[0,1,0],[0,-1,0],...ring(5,1,0,90)]],
+ ['square antiprismatic',8,'[TaF_8]^3−','Ta','F',[...ring(4,.82,.57),...ring(4,.82,-.57,45)]],
+ ['dodecahedral',8,'[Mo(CN)_8]^4−','Mo','C',dod],
+ ['cubic',8,'[U(NCS)_8]^4−','U','N',[[1,1,1],[1,1,-1],[1,-1,1],[1,-1,-1],[-1,1,1],[-1,1,-1],[-1,-1,1],[-1,-1,-1]].map(v=>sc(v,1/Math.sqrt(3)))],
+ ['tricapped trigonal prismatic',9,'[ReH_9]^2−','Re','H',[...ring(3,.72,.62,90),...ring(3,.72,-.62,90),...ring(3,1,0,150)]]
+];
+const GEONAMES=[...new Set(GEO.map(g=>g[0]))];
+GAME['hs-geo']=function(){
+  const N=8,set=shuffle(GEO).slice(0,N);let k=0,score=0,correct=0,total=0,t0=Date.now();
+  const el=shell('hs-geo',`<span class="pill" id="rd"></span><span class="pill">⭐ <span id="sc">0</span></span>`);
+  function load(){
+    const [geo,cn,f,M,L,vs]=set[k];const mol={atoms:[A(M,[0,0,0]),...vs.map(v=>A(L,sc(v,2.0)))],ax:null};mol.bonds=vs.map((_,i)=>[0,i+1]);
+    $('#rd').textContent=`${k+1}/${N}`;killViewers();
+    el.innerHTML=`<div class="split"><div class="stage">${viewerHTML('cv')}<div class="mname">${fm(f)}</div><div class="msub">metal + donor atoms shown</div></div><div class="stage"><div class="qs" id="st">Step 1 of 2</div><div class="q" id="qq">What is the coordination number?</div><div id="ans"></div><div id="ex"></div></div></div>`;
+    Viewer($('#cv'),mol,{random:true});
+    mcq($('#ans'),shuffle([cn,...shuffle([2,3,4,5,6,7,8,9].filter(x=>x!==cn&&Math.abs(x-cn)<=2)).slice(0,3)]),cn,ok=>{total++;if(ok){correct++;score+=50}$('#sc').textContent=score;
+      setTimeout(()=>{$('#st').textContent='Step 2 of 2';$('#qq').textContent=`CN = ${cn}. Which geometry is this?`;
+        const same=GEONAMES.filter(g=>g!==geo&&GEO.some(x=>x[0]===g&&Math.abs(x[1]-cn)<=1)),others=GEONAMES.filter(g=>g!==geo&&!same.includes(g));
+        const opts=shuffle([geo,...shuffle(same).slice(0,3),...shuffle(others)].slice(0,4));
+        mcq($('#ans'),opts,geo,ok2=>{total++;if(ok2){correct++;score+=100}$('#sc').textContent=score;
+          $('#ex').innerHTML=`<div class="expl"><b>${fm(f)}</b>: CN ${cn}, ${geo}.${geo==='square planar'?' Square planar is typical of d⁸ metal centres (Ni²⁺, Pd²⁺, Pt²⁺, Au³⁺).':''}${geo==='trigonal prismatic'?' Rare: most CN 6 complexes are octahedral.':''}${cn===5?' The trigonal bipyramid and the square-based pyramid are close in energy and interconvert easily (Berry pseudorotation).':''}</div><div class="row"><button class="btn" id="nx">${k+1<N?'Next →':'Finish'}</button></div>`;
+          $('#nx').onclick=()=>{k++;k<N?load():finish('hs-geo',{score,correct,total,xp:score/12,seconds:Math.round((Date.now()-t0)/1000)})}},{one:false})},700)});
+  }
+  load();
+};
+
+/* =====================================================================
+   CH 19 · GAME 3: Isomer Detective
+   ===================================================================== */
+const STRUCT=[
+ ['[Cr(H_2O)_6]Cl_3','[CrCl(H_2O)_5]Cl_2·H_2O','Hydration isomers','Water moves between the coordination sphere and the lattice (water of crystallization).'],
+ ['[Co(NH_3)_5Br][SO_4]','[Co(NH_3)_5(SO_4)]Br','Ionization isomers','The anions swap between ligand and counter-ion, so different ions are released in solution.'],
+ ['[Co(NH_3)_5Cl]Br','[Co(NH_3)_5Br]Cl','Ionization isomers','Cl⁻ and Br⁻ swap between coordinated ligand and counter-ion.'],
+ ['[Co(NH_3)_6][Cr(CN)_6]','[Cr(NH_3)_6][Co(CN)_6]','Coordination isomers','Ligands are distributed differently between the cationic and anionic complex ions.'],
+ ['[Cu(NH_3)_4][PtCl_4]','[Pt(NH_3)_4][CuCl_4]','Coordination isomers','The ligands swap metal centres between cation and anion.'],
+ ['[Co(NH_3)_5(NO_2)]^2+','[Co(NH_3)_5(ONO)]^2+','Linkage isomers','The ambidentate NO₂⁻ binds through N (nitro) or through O (nitrito).'],
+ ['[Pd(SCN)_2(bpy)]','[Pd(NCS)_2(bpy)]','Linkage isomers','Thiocyanate is ambidentate: S-bonded (thiocyanato) vs N-bonded (isothiocyanato).'],
+ ['[PtCl_2(NH_3)_2]','[Pt(NH_3)_4][PtCl_4]','Polymerization isomers','Same empirical formula, but a multiple of it (Magnus’s green salt is the “dimer”).']
+];
+const STRUCTOPTS=['Ionization isomers','Hydration isomers','Coordination isomers','Linkage isomers','Polymerization isomers'];
+const COUNT=[
+ ['How many geometric isomers does an octahedral [MA₄B₂] complex have?','2',['1','2','3','4'],'cis and trans.'],
+ ['How many geometric isomers does an octahedral [MA₃B₃] complex have?','2',['1','2','3','4'],'fac and mer.'],
+ ['How many isomers does a tetrahedral [MA₂B₂] complex have?','1',['1','2','3','0'],'All four tetrahedral positions are adjacent to each other, so there is no cis/trans isomerism.'],
+ ['How many geometric isomers does a square planar [MA₂B₂] complex have?','2',['1','2','3','4'],'cis and trans (e.g. cisplatin and transplatin).'],
+ ['[Co(en)₃]³⁺ exists as…','a pair of enantiomers (Δ and Λ)',['a pair of enantiomers (Δ and Λ)','cis and trans isomers','fac and mer isomers','a single isomer'],'Three chelate rings form a propeller: Δ (right-handed) and Λ (left-handed).'],
+ ['Which of these is chiral?','cis-[Co(en)₂Cl₂]⁺',['cis-[Co(en)₂Cl₂]⁺','trans-[Co(en)₂Cl₂]⁺','[Co(NH₃)₆]³⁺','trans-[PtCl₂(NH₃)₂]'],'cis-[Co(en)₂Cl₂]⁺ has no mirror plane and no Sₙ. The trans isomer has σh.'],
+ ['Stereoisomers differ in…','the spatial arrangement of atoms, with the same bonds',['the spatial arrangement of atoms, with the same bonds','the atoms bonded to the metal','the counter-ions present','the empirical formula'],'Structural isomers have different bonds; stereoisomers have the same bonds arranged differently in space.'],
+ ['An ambidentate ligand…','can bind through two different donor atoms',['can bind through two different donor atoms','binds through two donor atoms at once','bridges two metal centres','has no lone pairs'],'Examples: NO₂⁻ (N or O), SCN⁻ (S or N), CN⁻ (C or N).']
+];
+function stereoMol(kind){
+  const M='Co',v=oct;let B;
+  if(kind==='cis')B=[0,2];else if(kind==='trans')B=[0,1];else if(kind==='fac')B=[0,2,4];else if(kind==='mer')B=[0,1,2];
+  const sp=kind==='spcis'||kind==='sptrans',pos=sp?ring(4,1,0):v;if(kind==='spcis')B=[0,1];if(kind==='sptrans')B=[0,2];
+  const at=[A(sp?'Pt':M,[0,0,0]),...pos.map((p,i)=>A(B.includes(i)?'X':'A',sc(p,2.0),B.includes(i)?'B':'A'))];
+  return{atoms:at,bonds:pos.map((_,i)=>[0,i+1]),ax:null};
+}
+GAME['hs-iso']=function(){
+  const N=10;let k=0,score=0,correct=0,t0=Date.now();const st=shuffle(STRUCT),cq=shuffle(COUNT);let si=0,ci=0;
+  const el=shell('hs-iso',`<span class="pill" id="rd"></span><span class="pill">⭐ <span id="sc">0</span></span>`);
+  function q(){
+    $('#rd').textContent=`${k+1}/${N}`;killViewers();const t=k%3;let ans,opts,why,one=false;
+    if(t===0){const s=st[si++%st.length];ans=s[2];opts=STRUCTOPTS;why=s[3];
+      el.innerHTML=`<div class="stage" style="max-width:760px;margin:0 auto"><div class="qs">Structural isomerism</div><div class="q">What type of isomers are these?</div><div style="display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;margin:6px 0 18px"><span class="pill" style="font-size:18px">${fm(s[0])}</span><b style="font-size:22px">⇄</b><span class="pill" style="font-size:18px">${fm(s[1])}</span></div><div id="ans"></div><div id="ex"></div></div>`}
+    else if(t===1){const kind=pick(['cis','trans','fac','mer','spcis','sptrans']),oct6=!kind.startsWith('sp'),pair=kind==='cis'||kind==='trans'?['cis','trans']:kind==='fac'||kind==='mer'?['fac','mer']:['cis','trans'];
+      const name=kind.replace('sp','');ans=name;opts=pair;
+      const f=oct6?(kind==='fac'||kind==='mer'?'[MA_3B_3]':'[MA_4B_2]'):'[MA_2B_2] (square planar)';
+      why={cis:'The two B ligands are adjacent (90° apart).',trans:'The two B ligands are opposite each other (180°).',fac:'The three B ligands occupy one triangular face of the octahedron.',mer:'The three B ligands lie in one plane, a “meridian” of the octahedron.'}[name];
+      el.innerHTML=`<div class="split"><div class="stage">${viewerHTML('cv')}<div class="mname">${fm(f)}</div><div class="msub"><span style="color:#3aa0f2;font-weight:800">● A</span> &nbsp; <span style="color:#ef6f5e;font-weight:800">● B</span></div></div><div class="stage"><div class="qs">Stereoisomerism (3D)</div><div class="q">Rotate the model. Which isomer is this?</div><div id="ans"></div><div id="ex"></div></div></div>`;
+      Viewer($('#cv'),stereoMol(kind),{random:true,labels:true})}
+    else{const c=cq[ci++%cq.length];ans=c[1];opts=shuffle(c[2]);why=c[3];one=true;
+      el.innerHTML=`<div class="stage" style="max-width:760px;margin:0 auto"><div class="qs">Isomer count &amp; chirality</div><div class="q">${esc(c[0])}</div><div id="ans"></div><div id="ex"></div></div>`}
+    mcq($('#ans'),opts,ans,ok=>{if(ok){correct++;score+=100}$('#sc').textContent=score;
+      $('#ex').innerHTML=`<div class="expl">${esc(why)}</div><div class="row"><button class="btn" id="nx">${k+1<N?'Next →':'Finish'}</button><button class="btn ghost" data-go="learn-isomers">📖 Isomer guide</button></div>`;
+      $('#nx').onclick=()=>{k++;k<N?q():finish('hs-iso',{score,correct,total:N,xp:score/8,seconds:Math.round((Date.now()-t0)/1000)})}},{one});
+  }
+  q();
+};
+
+/* =====================================================================
+   CH 19 · GAME 4: Oxidation State Rush
+   ===================================================================== */
+const MG={Ti:4,V:5,Cr:6,Mn:7,Fe:8,Co:9,Ni:10,Cu:11,Zn:12,Zr:4,Mo:6,Ru:8,Rh:9,Pd:10,Ag:11,Ta:5,W:6,Re:7,Os:8,Ir:9,Pt:10,Au:11,Hg:12};
+const OX=[['K_4[Fe(CN)_6]','Fe',2],['K_3[Fe(CN)_6]','Fe',3],['[Co(NH_3)_6]Cl_3','Co',3],['[Ni(H_2O)_6]^2+','Ni',2],['[CuCl_4]^2−','Cu',2],['K_2[PtCl_4]','Pt',2],['[Cr(H_2O)_6]^3+','Cr',3],['K[MnO_4]','Mn',7],['K_2[CrO_4]','Cr',6],['[Cr_2O_7]^2−','Cr',6],['[Fe(CO)_5]','Fe',0],['[Ni(CO)_4]','Ni',0],['[Co(en)_3]^3+','Co',3],['[Fe(ox)_3]^3−','Fe',3],['[Ag(NH_3)_2]^+','Ag',1],['[Au(CN)_2]^−','Au',1],['[Ni(CN)_4]^2−','Ni',2],['[Co(NH_3)_5Cl]Cl_2','Co',3],['K_4[V(CN)_7]','V',3],['K_4[Mo(CN)_8]','Mo',4],['K_2[ReH_9]','Re',7],['[TiCl_6]^2−','Ti',4],['Na_2[Zn(OH)_4]','Zn',2],['[VO(acac)_2]','V',4],['[RuCl_2(PPh_3)_3]','Ru',2],['[RhCl(PPh_3)_3]','Rh',1],['[OsO_4]','Os',8],['[Co(edta)]^−','Co',3]];
+GAME['hs-ox']=function(){
+  const N=12,set=shuffle(OX).slice(0,N);let k=0,score=0,correct=0,total=0,streak=0,t0=Date.now();
+  const el=shell('hs-ox',`<span class="pill" id="rd"></span><span class="pill" id="cb">🔥 ×1</span><span class="pill">⭐ <span id="sc">0</span></span>`);
+  function q(){
+    const [f,M,ox]=set[k],dn=MG[M]-ox;$('#rd').textContent=`${k+1}/${N}`;
+    el.innerHTML=`<div class="stage" style="max-width:640px;margin:0 auto;text-align:center"><div class="qs" id="st">Oxidation state of ${M}</div><div class="ion" style="font-size:34px;margin:10px 0 18px">${fm(f)}</div><div id="ans"></div><div class="expl" id="ex" style="display:none;text-align:left"></div></div>`;
+    const oo=shuffle([...new Set([ox,...shuffle([ox-1,ox+1,ox+2,ox-2,ox+3].filter(x=>x>=0&&x<=8)).slice(0,3)])]);
+    const lab=x=>x===0?'0':(x>0?'+':'')+x;
+    mcq($('#ans'),oo,ox,ok=>{total++;if(ok){streak++;correct++;score+=50*Math.min(4,1+Math.floor(streak/3))}else streak=0;$('#sc').textContent=score;$('#cb').textContent='🔥 ×'+Math.min(4,1+Math.floor(streak/3));
+      setTimeout(()=>{$('#st').innerHTML=`${M} is ${lab(ox)}. What is the dⁿ count?`;
+        const dd=shuffle([...new Set([dn,...shuffle([dn-1,dn+1,dn+2,dn-2].filter(x=>x>=0&&x<=10)).slice(0,3)])]);
+        mcq($('#ans'),dd,dn,ok2=>{total++;if(ok2){streak++;correct++;score+=50*Math.min(4,1+Math.floor(streak/3))}else streak=0;$('#sc').textContent=score;$('#cb').textContent='🔥 ×'+Math.min(4,1+Math.floor(streak/3));
+          $('#ex').style.display='block';$('#ex').innerHTML=`${M} is in group ${MG[M]}: d<sup>n</sup> = ${MG[M]} − ${ox} = <b>d<sup>${dn}</sup></b>${dn===8&&['Ni','Pd','Pt'].includes(M)?' (d⁸, often square planar)':''}.`;
+          setTimeout(()=>{k++;k<N?q():finish('hs-ox',{score,correct,total,xp:score/15,seconds:Math.round((Date.now()-t0)/1000)})},ok2?1100:2000)},{render:x=>'d<sup>'+x+'</sup>'})},700)},{render:lab});
+  }
+  q();
+};
+
+/* =====================================================================
+   COMPLEX BUILDER HELPERS (octahedral / square planar, with chelates)
+   ===================================================================== */
+const OV={px:[1,0,0],nx:[-1,0,0],py:[0,1,0],ny:[0,-1,0],pz:[0,0,1],nz:[0,0,-1]};
+const OK6=['px','nx','py','ny','pz','nz'],OI=Object.fromEntries(OK6.map((k,i)=>[k,i]));
+const SQ=[[1,0,0],[0,0,1],[-1,0,0],[0,0,-1]];
+function complex(M,ligs,chel=[],extra={}){
+  const at=[A(M,[0,0,0])],bonds=[];
+  ligs.forEach(([v,e,l],i)=>{at.push(A(e,sc(v,2.0),l));bonds.push([0,i+1])});
+  chel.forEach(([i,j])=>{const a=ligs[i][0],b=ligs[j][0],m=[0,1,2].map(k=>a[k]+b[k]),n=Math.hypot(...m),pu=m.map(x=>x/n*.9);
+    const c1=[0,1,2].map(k=>(.75*a[k]+.25*b[k])*2+pu[k]),c2=[0,1,2].map(k=>(.25*a[k]+.75*b[k])*2+pu[k]);
+    at.push(A('C',c1),A('C',c2));const p=at.length;bonds.push([i+1,p-2],[p-2,p-1],[p-1,j+1])});
+  return Object.assign({atoms:at,bonds,ax:null},extra);
+}
+const oct6=map=>OK6.map(k=>[OV[k],map[k]||'N']);
+const en=(...pairs)=>pairs.map(([a,b])=>[OI[a],OI[b]]);
+/* classify an octahedral arrangement: types = array of 6 symbols in OK6 order */
+function classifyOct(types){
+  const opp=[[0,1],[2,3],[4,5]],cnt={};types.forEach(t=>cnt[t]=(cnt[t]||0)+1);
+  const ks=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b)),comp=ks.map(k=>cnt[k]).join('-');
+  const transPair=t=>opp.some(([i,j])=>types[i]===t&&types[j]===t);
+  const formula='[M'+ks.map(k=>k+(cnt[k]>1?'_'+cnt[k]:'')).join('')+']';
+  let name='',pg='',chiral=false,iso='';
+  if(comp==='6'){name='only one arrangement';pg='Oh';iso='1'}
+  else if(comp==='5-1'){name='only one arrangement';pg='C4v';iso='1'}
+  else if(comp==='4-2'){const b=ks[1];name=transPair(b)?'trans':'cis';pg=transPair(b)?'D4h':'C2v';iso='2 (cis, trans)'}
+  else if(comp==='3-3'){const b=ks[1];const mer=transPair(b);name=mer?'mer':'fac';pg=mer?'C2v':'C3v';iso='2 (fac, mer)'}
+  else if(comp==='4-1-1'){const [,b,c]=ks;const tr=opp.some(([i,j])=>(types[i]===b&&types[j]===c)||(types[i]===c&&types[j]===b));name=tr?`${b} trans to ${c}`:`${b} cis to ${c}`;pg=tr?'C4v':'Cs';iso='2'}
+  else if(comp==='3-2-1'){const [a,b]=ks;name=`${a}₃ ${transPair(a)?'mer':'fac'}, ${b}₂ ${transPair(b)?'trans':'cis'}`;iso='3';pg=''}
+  else if(comp==='2-2-2'){const tr=ks.filter(transPair);if(tr.length===3){name='all trans';pg='D2h'}else if(tr.length===1){name=`${tr[0]} trans, others cis`;pg='C2v'}else{name='all cis';chiral=true;pg='C1'}iso='5 geometric (6 stereoisomers)'}
+  else{name=ks.map(k=>`${k}${cnt[k]>1?'×'+cnt[k]:''}`).join(', ');iso='several'}
+  return{formula,name,pg,chiral,iso,comp,cnt};
+}
+
+/* =====================================================================
+   STUDY PAGE: Isomerism in coordination complexes
+   ===================================================================== */
+function learnIsomers(){
+  const sp=(a,b)=>`<div class="pair"><div>${viewerHTML(a)}<div class="cap" id="${a}c"></div></div><div>${viewerHTML(b)}<div class="cap" id="${b}c"></div></div></div>`;
+  app.innerHTML=`<div class="gh"><button class="btn ghost" data-go="home">←</button><h2>📖 Isomerism in coordination complexes</h2><span class="pill">Chapter 19</span></div>
+  <nav class="toc">${[['s-map','Map'],['s-struct','Structural'],['s-geo','cis / trans'],['s-fm','fac / mer'],['s-opt','Optical Δ/Λ'],['s-count','How many isomers?'],['s-tell','Telling them apart'],['s-build','Try it: builder']].map(([i,t])=>`<a data-sc="${i}">${t}</a>`).join('')}</nav>
+
+  <section class="lesson" id="s-map"><h3>1 · The family tree</h3>
+   <p><b>Isomers</b> have the same composition (same formula) but different arrangements. In coordination chemistry there are two main branches:</p>
+   <div class="tree">
+    <div class="node root">Isomerism</div>
+    <div class="branches">
+     <div class="br"><div class="node s">Structural isomers<small>different bonds or different connectivity</small></div>
+       <div class="leaves"><span>Ionization</span><span>Hydration</span><span>Coordination</span><span>Linkage</span><span>Polymerization</span></div></div>
+     <div class="br"><div class="node t">Stereoisomers<small>same bonds, different arrangement in space</small></div>
+       <div class="leaves"><span class="g">Geometric: <b>cis / trans</b></span><span class="g">Geometric: <b>fac / mer</b></span><span class="o">Optical: <b>Δ / Λ</b> (enantiomers)</span></div></div>
+    </div></div>
+   <div class="key">💡 <b>Quick test:</b> if you would need to <i>break a bond</i> to turn one into the other, they are structural isomers. If rotating in space is not enough but no bond needs breaking, they are stereoisomers.</div>
+  </section>
+
+  <section class="lesson" id="s-struct"><h3>2 · Structural isomers</h3>
+   <div class="cards">
+    <div class="ic"><h4>Ionization isomers</h4><p>A ligand and a counter-ion swap places, so the complexes release <b>different ions in solution</b>.</p><div class="ex">${fm('[Co(NH_3)_5Br]SO_4')} <i>(violet)</i> &nbsp;⇄&nbsp; ${fm('[Co(NH_3)_5(SO_4)]Br')} <i>(red)</i></div><p class="t">🧪 Test: BaCl₂(aq) gives white BaSO₄ only with the first. AgNO₃(aq) gives cream AgBr only with the second.</p></div>
+    <div class="ic"><h4>Hydration (solvate) isomers</h4><p>A special case of ionization isomerism: <b>water</b> moves between the coordination sphere and the crystal lattice.</p><div class="ex">${fm('[Cr(H_2O)_6]Cl_3')} <i>(violet)</i><br>${fm('[Cr(H_2O)_5Cl]Cl_2·H_2O')} <i>(blue-green)</i><br>${fm('[Cr(H_2O)_4Cl_2]Cl·2H_2O')} <i>(dark green)</i></div><p class="t">🧪 Test: excess AgNO₃ precipitates 3, 2 or 1 mol Cl⁻ per mol, and conductivity shows 4, 3 or 2 ions.</p></div>
+    <div class="ic"><h4>Coordination isomers</h4><p>Only possible in salts where <b>both cation and anion are complexes</b>: the ligands are shared out differently between the two metals.</p><div class="ex">${fm('[Co(NH_3)_6][Cr(CN)_6]')} &nbsp;⇄&nbsp; ${fm('[Cr(NH_3)_6][Co(CN)_6]')}</div></div>
+    <div class="ic"><h4>Linkage isomers</h4><p>An <b>ambidentate</b> ligand binds through a different donor atom.</p><div class="ex">${fm('[Co(NH_3)_5(NO_2-κN)]^2+')} nitro (yellow)<br>${fm('[Co(NH_3)_5(ONO-κO)]^2+')} nitrito (red)</div><p class="t">Other ambidentate ligands: SCN⁻ (S or N), CN⁻ (C or N). Soft metals (Pd²⁺, Pt²⁺, Hg²⁺) prefer S-bonded SCN⁻; hard metals (Co³⁺, Fe³⁺) prefer N. 🔬 Test: IR spectroscopy shows different N–O or C–N stretching bands.</p></div>
+    <div class="ic"><h4>Polymerization isomers</h4><p>Same empirical formula, but the molecular formula is a <b>multiple</b> of it.</p><div class="ex">${fm('[PtCl_2(NH_3)_2]')} &nbsp;vs&nbsp; ${fm('[Pt(NH_3)_4][PtCl_4]')} <i>(Magnus’s green salt)</i></div><p class="t">Strictly speaking these are not true isomers, because their formula masses differ.</p></div>
+   </div>
+  </section>
+
+  <section class="lesson" id="s-geo"><h3>3 · Geometric isomers: <span class="hl">cis</span> and <span class="hl">trans</span></h3>
+   <p><b>cis</b> (Latin “on this side”): the two identical ligands are <b>adjacent</b>, with an L–M–L angle of <b>90°</b>. <b>trans</b> (“across”): they are <b>opposite</b>, at <b>180°</b>.</p>
+   <h4>Square planar [MA₂B₂]: cisplatin vs transplatin</h4>${sp('v1','v2')}
+   <div class="key">💊 <b>cis</b>-[PtCl₂(NH₃)₂] (<i>cisplatin</i>) is a major anticancer drug. Its two cis Cl⁻ ligands are replaced by two neighbouring guanine N atoms on DNA. <b>trans</b>-platin cannot bind DNA this way and is clinically inactive. cis: C₂v, polar. trans: D₂h, non-polar.</div>
+   <h4>Octahedral [MA₄B₂]: [Co(NH₃)₄Cl₂]⁺</h4>${sp('v3','v4')}
+   <ul><li>Only <b>2</b> isomers. Every other “arrangement” you can draw turns into one of these by rotation. Check it in the builder below.</li>
+   <li>cis: point group C₂v, polar. trans: D₄h, non-polar.</li>
+   <li>⚠️ A <b>tetrahedral</b> [MA₂B₂] has <b>no</b> cis/trans isomers, because every position is adjacent to every other (all angles 109.5°).</li></ul>
+  </section>
+
+  <section class="lesson" id="s-fm"><h3>4 · Geometric isomers: <span class="hl">fac</span> and <span class="hl">mer</span></h3>
+   <p>For octahedral <b>[MA₃B₃]</b> there are exactly two arrangements:</p>
+   ${sp('v5','v6')}
+   <table class="cmp"><tr><th></th><th>fac (facial)</th><th>mer (meridional)</th></tr>
+    <tr><td>Where are the three B ligands?</td><td>On one <b>triangular face</b> of the octahedron</td><td>In one <b>plane</b> with the metal, like a meridian around a globe</td></tr>
+    <tr><td>B–M–B angles</td><td>90°, 90°, 90° (all mutually <b>cis</b>)</td><td>90°, 90°, <b>180°</b> (one <b>trans</b> pair)</td></tr>
+    <tr><td>Each B is trans to…</td><td>an A ligand</td><td>two Bs are trans to each other; the third is trans to an A</td></tr>
+    <tr><td>Point group (ligands as points)</td><td>C₃v</td><td>C₂v</td></tr>
+    <tr><td>Examples</td><td colspan="2">fac/mer-[RhCl₃(H₂O)₃], fac/mer-[Co(NH₃)₃(NO₂)₃], and fac/mer-[Ir(ppy)₃] (phosphorescent OLED emitters; the fac isomer is the brighter one)</td></tr></table>
+   <div class="key">🧠 <b>Shortcut:</b> look for a B–M–B angle of 180°. If you find one it is <b>mer</b>; if not, it is <b>fac</b>.</div>
+  </section>
+
+  <section class="lesson" id="s-opt"><h3>5 · Optical isomers (enantiomers): Δ and Λ</h3>
+   <p>A complex is <b>chiral</b> if it cannot be superimposed on its mirror image. In symmetry terms (Ch 3) it has <b>no improper axis Sₙ</b>, which also means no mirror plane (σ = S₁) and no centre of inversion (i = S₂).</p>
+   <h4>Tris-chelates [M(en)₃]: [Co(en)₃]³⁺ (D₃)</h4>${sp('v7','v8')}
+   <p>Look down the <span style="color:#f2a33a;font-weight:800">C₃ axis</span>. If the chelate rings turn like a <b>right-handed</b> screw it is <b>Δ (delta)</b>; if they turn like a <b>left-handed</b> screw it is <b>Λ (lambda)</b>.</p>
+   <h4>[M(en)₂Cl₂]⁺: only the cis form is chiral</h4>
+   <div class="trio"><div>${viewerHTML('v9')}<div class="cap" id="v9c"></div></div><div>${viewerHTML('v10')}<div class="cap" id="v10c"></div></div><div>${viewerHTML('v11')}<div class="cap" id="v11c"></div></div></div>
+   <ul><li>cis-[Co(en)₂Cl₂]⁺ exists as a pair of enantiomers (point group C₂). trans-[Co(en)₂Cl₂]⁺ has mirror planes, so it is achiral.</li>
+   <li>Enantiomers have identical physical properties except that they <b>rotate plane-polarized light</b> in opposite directions, and they interact differently with other chiral species.</li>
+   <li>A 1:1 mixture is a <b>racemate</b>. Werner resolved [Co(en)₃]³⁺ with chiral tartrate, and this helped prove octahedral geometry.</li></ul>
+  </section>
+
+  <section class="lesson" id="s-count"><h3>6 · How many isomers?</h3>
+   <table class="cmp"><tr><th>Type</th><th>Geometry</th><th>Stereoisomers</th></tr>
+   <tr><td>[MA₅B]</td><td>octahedral</td><td>1</td></tr>
+   <tr><td>[MA₄B₂]</td><td>octahedral</td><td>2: cis, trans</td></tr>
+   <tr><td>[MA₃B₃]</td><td>octahedral</td><td>2: fac, mer</td></tr>
+   <tr><td>[MA₄BC]</td><td>octahedral</td><td>2: B and C cis or trans</td></tr>
+   <tr><td>[MA₃B₂C]</td><td>octahedral</td><td>3</td></tr>
+   <tr><td>[MA₂B₂C₂]</td><td>octahedral</td><td>5 geometric (the all-cis one is chiral → 6 in total)</td></tr>
+   <tr><td>[M(AA)₃]</td><td>octahedral</td><td>2: Δ, Λ</td></tr>
+   <tr><td>[M(AA)₂B₂]</td><td>octahedral</td><td>3: trans, Δ-cis, Λ-cis</td></tr>
+   <tr><td>[MA₂B₂]</td><td>square planar</td><td>2: cis, trans</td></tr>
+   <tr><td>[MABCD]</td><td>square planar</td><td>3</td></tr>
+   <tr><td>[MA₂B₂]</td><td>tetrahedral</td><td>1</td></tr>
+   <tr><td>[MABCD]</td><td>tetrahedral</td><td>2 (enantiomers)</td></tr></table>
+  </section>
+
+  <section class="lesson" id="s-tell"><h3>7 · Telling isomers apart in the lab</h3>
+   <table class="cmp"><tr><th>Method</th><th>Distinguishes</th><th>Why it works</th></tr>
+   <tr><td>Molar conductivity</td><td>ionization, hydration</td><td>The number of ions released per formula unit differs</td></tr>
+   <tr><td>Precipitation (AgNO₃, BaCl₂)</td><td>ionization, hydration</td><td>Only ions outside the coordination sphere precipitate</td></tr>
+   <tr><td>IR spectroscopy</td><td>linkage; cis/trans</td><td>Different N–O or C–N stretches. cis-[MA₄B₂] or cis-[MA₂B₂] shows <b>two</b> M–B stretches; the trans isomer shows <b>one</b> IR-active M–B stretch</td></tr>
+   <tr><td>Dipole moment</td><td>cis vs trans</td><td>cis is polar; trans is non-polar (centrosymmetric)</td></tr>
+   <tr><td>Chemical test</td><td>cis vs trans</td><td>A bidentate ligand (e.g. oxalate) can replace two <b>cis</b> ligands but cannot span <b>trans</b> positions</td></tr>
+   <tr><td>Colour / UV-vis</td><td>most isomers</td><td>Different ligand fields, e.g. cis-[Co(NH₃)₄Cl₂]⁺ is violet, trans is green</td></tr>
+   <tr><td>Polarimetry / CD</td><td>Δ vs Λ</td><td>Enantiomers rotate plane-polarized light in opposite directions</td></tr>
+   <tr><td>X-ray crystallography</td><td>everything</td><td>Gives the full 3D structure directly</td></tr></table>
+  </section>
+
+  <section class="lesson" id="s-build"><h3>8 · Try it: isomer builder</h3>
+   <p>Tap a ligand to cycle <b style="color:#3657f5">A</b> → <b style="color:#1fd01f">B</b> → <b style="color:#ff3030">C</b>. The builder names the isomer you have made. Try to find a third [MA₄B₂] isomer (you can’t!).</p>
+   <div class="split"><div class="stage">${viewerHTML('vb','<button id="rst">Reset</button>')}</div><div class="stage" id="bout"></div></div>
+   <div class="row" style="justify-content:center;margin-top:20px"><button class="btn" data-go="hs-bld">🧩 Isomer Builder challenge →</button><button class="btn ghost" data-go="hs-iso">🪞 Isomer Detective →</button></div>
+  </section>`;
+  app.querySelectorAll('[data-sc]').forEach(a=>a.onclick=()=>document.getElementById(a.dataset.sc).scrollIntoView({behavior:'smooth'}));
+  const cap=(id,html)=>{$('#'+id+'c').innerHTML=html};
+  const sqm=(cl)=>complex('Pt',SQ.map((v,i)=>[v,cl.includes(i)?'Cl':'N']));
+  Viewer($('#v1'),sqm([0,1]),{tilt:.9,yaw:.3});cap('v1','<b>cis</b>-[PtCl₂(NH₃)₂] · Cl–Pt–Cl = 90°');
+  Viewer($('#v2'),sqm([0,2]),{tilt:.9,yaw:.3});cap('v2','<b>trans</b>-[PtCl₂(NH₃)₂] · Cl–Pt–Cl = 180°');
+  Viewer($('#v3'),complex('Co',oct6({px:'Cl',py:'Cl'})));cap('v3','<b>cis</b>-[Co(NH₃)₄Cl₂]⁺ (violet)');
+  Viewer($('#v4'),complex('Co',oct6({pz:'Cl',nz:'Cl'})));cap('v4','<b>trans</b>-[Co(NH₃)₄Cl₂]⁺ (green)');
+  Viewer($('#v5'),complex('Rh',oct6({px:'Cl',py:'Cl',pz:'Cl',nx:'O',ny:'O',nz:'O'}),[],{ax:[1,1,1],axl:'C₃'}),{show:true});cap('v5','<b>fac</b>-[RhCl₃(H₂O)₃]: three Cl on one face');
+  Viewer($('#v6'),complex('Rh',oct6({px:'Cl',nx:'Cl',py:'Cl',ny:'O',pz:'O',nz:'O'}),[],{pl:[0,0,1],pll:'meridian'}),{show:true});cap('v6','<b>mer</b>-[RhCl₃(H₂O)₃]: three Cl in one plane');
+  Viewer($('#v7'),complex('Co',oct6({}),en(['px','ny'],['py','nz'],['pz','nx']),{ax:[1,1,1],axl:'C₃'}),{show:true});cap('v7','<b>Δ</b>-[Co(en)₃]³⁺');
+  Viewer($('#v8'),complex('Co',oct6({}),en(['nx','ny'],['py','nz'],['pz','px']),{ax:[-1,1,1],axl:'C₃'}),{show:true});cap('v8','<b>Λ</b>-[Co(en)₃]³⁺ (mirror image)');
+  Viewer($('#v9'),complex('Co',oct6({px:'Cl',py:'Cl'}),en(['nx','pz'],['ny','nz'])));cap('v9','cis-[Co(en)₂Cl₂]⁺: enantiomer 1');
+  Viewer($('#v10'),complex('Co',oct6({px:'Cl',py:'Cl'}),en(['ny','pz'],['nx','nz'])));cap('v10','cis: enantiomer 2 (mirror image)');
+  Viewer($('#v11'),complex('Co',oct6({pz:'Cl',nz:'Cl'}),en(['px','py'],['nx','ny'])));cap('v11','trans-[Co(en)₂Cl₂]⁺: achiral');
+  // free builder
+  const T=['A','Cl','O'],TN={A:'A',Cl:'B',O:'C'};let types=Array(6).fill('A');
+  const mol=complex('M',OK6.map(k=>[OV[k],'A','A']));
+  const paint=()=>{types.forEach((t,i)=>{mol.atoms[i+1][0]=t;mol.atoms[i+1][4]=TN[t]});
+    const c=classifyOct(types.map(t=>TN[t]));
+    $('#bout').innerHTML=`<div class="qs">You built</div><div class="pgbig" style="font-size:24px">${fm(c.formula)}</div>
+      <div class="q" style="margin-top:10px">${esc(c.name)}${c.chiral?' · <span style="color:var(--bad)">chiral!</span>':''}</div>
+      <div class="expl">${c.pg?`Point group (ligands as points): <b>${pgHTML(c.pg)}</b><br>`:''}Isomers possible for this formula: <b>${esc(c.iso)}</b>${c.chiral?'<br>Its mirror image cannot be superimposed: a pair of enantiomers.':''}</div>`};
+  Viewer($('#vb'),mol,{labels:true,onPick:i=>{if(i<1||i>6)return;const k=i-1;types[k]=T[(T.indexOf(types[k])+1)%3];SFX.tick();paint()}});
+  $('#rst').onclick=()=>{types=Array(6).fill('A');paint()};
+  paint();
+}
+
+/* =====================================================================
+   CH 3 · GAME 5: Operation Spotter (animated symmetry operations)
+   ===================================================================== */
+const norm=v=>{const n=Math.hypot(...v);return v.map(x=>x/n)};
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function rod(p,k,a){const c=Math.cos(a),s=Math.sin(a),kp=crs(k,p),d=dot(k,p);return[0,1,2].map(i=>p[i]*c+kp[i]*s+k[i]*d*(1-c))}
+function opAt(p,o,t){const ax=o.ax?norm(o.ax):null;
+  if(o.t==='C')return rod(p,ax,2*Math.PI/o.n*t);
+  if(o.t==='s'){const d=dot(p,ax);return p.map((x,i)=>x-2*t*d*ax[i])}
+  if(o.t==='i')return p.map(x=>x*(1-2*t));
+  if(o.t==='S'){if(t<.5)return rod(p,ax,2*Math.PI/o.n*t*2);const q=rod(p,ax,2*Math.PI/o.n),d=dot(q,ax);return q.map((x,i)=>x-2*(t-.5)*2*d*ax[i])}}
+const OPS={
+ 'Ammonia':[{t:'C',n:3,ax:[0,1,0],l:'C₃'},{t:'s',ax:[1,0,0],l:'σv'}],
+ 'Boron trifluoride':[{t:'C',n:3,ax:[0,1,0],l:'C₃'},{t:'C',n:2,ax:[0,0,1],l:'C₂'},{t:'s',ax:[1,0,0],l:'σv'}],
+ 'Water':[{t:'C',n:2,ax:[0,1,0],l:'C₂'},{t:'s',ax:[1,0,0],l:'σv'}],
+ 'Xenon tetrafluoride':[{t:'C',n:4,ax:[0,1,0],l:'C₄'},{t:'C',n:2,ax:[1,0,0],l:'C₂'},{t:'i',l:'i'},{t:'s',ax:[0,0,1],l:'σv'},{t:'s',ax:[1,0,1],l:'σd'}],
+ 'Methane':[{t:'C',n:3,ax:[1,1,1],l:'C₃'},{t:'C',n:2,ax:[1,0,0],l:'C₂'},{t:'S',n:4,ax:[0,0,1],l:'S₄'},{t:'s',ax:[1,-1,0],l:'σd'}],
+ 'Sulfur hexafluoride':[{t:'C',n:4,ax:[0,1,0],l:'C₄'},{t:'C',n:3,ax:[1,1,1],l:'C₃'},{t:'C',n:2,ax:[1,1,0],l:'C₂'},{t:'i',l:'i'},{t:'s',ax:[0,1,0],l:'σh'},{t:'s',ax:[1,0,1],l:'σd'}],
+ 'trans-Dinitrogen difluoride':[{t:'C',n:2,ax:[0,1,0],l:'C₂'},{t:'i',l:'i'}],
+ 'Ethene':[{t:'C',n:2,ax:[1,0,0],l:'C₂'},{t:'C',n:2,ax:[0,0,1],l:'C₂'},{t:'i',l:'i'},{t:'s',ax:[1,0,0],l:'σ'}],
+ 'Allene':[{t:'S',n:4,ax:[0,1,0],l:'S₄'},{t:'C',n:2,ax:[0,1,0],l:'C₂'},{t:'s',ax:[0,0,1],l:'σd'}],
+ 'Benzene':[{t:'C',n:6,ax:[0,1,0],l:'C₆'},{t:'C',n:3,ax:[0,1,0],l:'C₃'},{t:'i',l:'i'}]
+};
+const OPNAME={'C₂':'C₂ (rotate 180°)','C₃':'C₃ (rotate 120°)','C₄':'C₄ (rotate 90°)','C₆':'C₆ (rotate 60°)','σv':'σv (vertical mirror)','σh':'σh (horizontal mirror)','σd':'σd (dihedral mirror)','σ':'σ (mirror plane)','i':'i (inversion)','S₄':'S₄ (rotate 90° + reflect)'};
+GAME['hs-op']=function(){
+  const N=8,names=Object.keys(OPS);let k=0,score=0,correct=0,t0=Date.now(),anim=null;
+  const el=shell('hs-op',`<span class="pill" id="rd"></span><span class="pill">⭐ <span id="sc">0</span></span>`);
+  cleanup=()=>cancelAnimationFrame(anim);
+  function q(){
+    const nm=pick(names),base=MOLS.find(m=>m.name===nm),op=pick(OPS[nm]);
+    const atoms=base.atoms.map(a=>a.slice());let n=0;atoms.forEach(a=>{if(Math.hypot(a[1],a[2],a[3])>.3||atoms.length===2)a[4]=String(++n)});
+    const mol={atoms,bonds:autoBonds(base.atoms),ax:op.ax?op.ax:null,axl:op.l,pl:op.t==='s'?op.ax:null,pll:op.l},orig=atoms.map(a=>[a[1],a[2],a[3]]);
+    $('#rd').textContent=`${k+1}/${N}`;killViewers();
+    el.innerHTML=`<div class="split"><div class="stage">${viewerHTML('cv','<button id="go">▶ Play operation</button>')}<div class="mname">${fm(base.f)}</div><div class="msub">${esc(base.name)} · watch where the numbered atoms go</div></div>
+      <div class="stage"><div class="qs">Operation Spotter</div><div class="q">Watch the animation (▶ to replay). Which symmetry operation was performed?</div><div class="before" id="bf"></div><div id="ans"></div><div id="ex"></div></div></div>`;
+    const v=Viewer($('#cv'),mol,{labels:true,spin:false,tilt:.45,yaw:.5});
+    const perm=()=>{const fin=orig.map(p=>opAt(p,op,1));return atoms.map((a,i)=>{if(!a[4])return null;const j=orig.findIndex(q=>Math.hypot(q[0]-fin[i][0],q[1]-fin[i][1],q[2]-fin[i][2])<.05);return j>=0?[a[4],atoms[j][4]]:null}).filter(Boolean)};
+    $('#bf').innerHTML='<div class="expl" style="margin:0 0 12px"><b>Result:</b> '+perm().filter(([a,b])=>a!==b).map(([a,b])=>`atom ${a} → position of ${b}`).join(', ')+'</div>';
+    const play=()=>{cancelAnimationFrame(anim);const st=performance.now();(function f(now){const t=Math.min(1,(now-st)/1600),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+      atoms.forEach((a,i)=>{const p=opAt(orig[i],op,e);a[1]=p[0];a[2]=p[1];a[3]=p[2]});if(t<1)anim=requestAnimationFrame(f);else setTimeout(()=>{atoms.forEach((a,i)=>{a[1]=orig[i][0];a[2]=orig[i][1];a[3]=orig[i][2]})},900)})(st)};
+    $('#go').onclick=play;setTimeout(play,500);
+    const pool=['C₂','C₃','C₄','C₆','σv','σh','σd','i','S₄'].filter(x=>x!==op.l&&!(op.l==='σ'&&x[0]==='σ'));
+    const opts=shuffle([op.l,...shuffle(pool).slice(0,3)]);
+    mcq($('#ans'),opts,op.l,ok=>{if(ok){correct++;score+=100}$('#sc').textContent=score;v.setShow(true);
+      $('#ex').innerHTML=`<div class="expl">It was <b>${OPNAME[op.l]||op.l}</b>${op.t==='i'?' through the central point':op.t==='s'?' (the purple plane)':' about the dashed axis'}. After the operation the molecule looks the same; only the numbering shows that atoms have moved. That is what makes it a <i>symmetry</i> operation.</div><div class="row"><button class="btn" id="nx">${k+1<N?'Next →':'Finish'}</button></div>`;
+      $('#nx').onclick=()=>{k++;k<N?q():finish('hs-op',{score,correct,total:N,xp:score/8,seconds:Math.round((Date.now()-t0)/1000)})}},{render:x=>OPNAME[x]||x});
+  }
+  q();
+};
+
+/* =====================================================================
+   CH 19 · GAME 5: Isomer Builder challenge
+   ===================================================================== */
+const BT=[
+ {f:'cis-[Co(NH_3)_4Cl_2]^+',g:'oct',A:'N',B:'Cl',nb:2,want:'cis',pg:'C2v'},
+ {f:'trans-[Co(NH_3)_4Cl_2]^+',g:'oct',A:'N',B:'Cl',nb:2,want:'trans',pg:'D4h'},
+ {f:'fac-[RhCl_3(H_2O)_3]',g:'oct',A:'O',B:'Cl',nb:3,want:'fac',pg:'C3v'},
+ {f:'mer-[RhCl_3(H_2O)_3]',g:'oct',A:'O',B:'Cl',nb:3,want:'mer',pg:'C2v'},
+ {f:'fac-[Co(NH_3)_3(NO_2)_3]',g:'oct',A:'N',B:'O',nb:3,want:'fac',pg:'C3v'},
+ {f:'mer-[Co(NH_3)_3(NO_2)_3]',g:'oct',A:'N',B:'O',nb:3,want:'mer',pg:'C2v'},
+ {f:'cis-[PtCl_2(NH_3)_2] (cisplatin)',g:'sq',A:'N',B:'Cl',nb:2,want:'cis',pg:'C2v'},
+ {f:'trans-[PtCl_2(NH_3)_2]',g:'sq',A:'N',B:'Cl',nb:2,want:'trans',pg:'D2h'},
+ {f:'trans-[CrCl_2(H_2O)_4]^+',g:'oct',A:'O',B:'Cl',nb:2,want:'trans',pg:'D4h'},
+ {f:'cis-[CrCl_2(H_2O)_4]^+',g:'oct',A:'O',B:'Cl',nb:2,want:'cis',pg:'C2v'}
+];
+GAME['hs-bld']=function(){
+  const N=8,set=shuffle(BT).slice(0,N);let k=0,score=0,correct=0,t0=Date.now();
+  const el=shell('hs-bld',`<span class="pill" id="rd"></span><span class="pill">⭐ <span id="sc">0</span></span>`);
+  function load(){
+    const T=set[k],sq=T.g==='sq',pos=sq?SQ:OK6.map(k=>OV[k]),M=sq?'Pt':T.f.includes('Rh')?'Rh':T.f.includes('Cr')?'Cr':'Co';
+    const mol=complex(M,pos.map(v=>[v,T.A])),is=Array(pos.length).fill(false);let tries=0;
+    $('#rd').textContent=`${k+1}/${N}`;killViewers();
+    el.innerHTML=`<div class="split"><div class="stage">${viewerHTML('cv','<button id="rs">Reset</button>')}<div class="msub">Tap ligands to swap ${T.A==='N'?'NH₃':'H₂O'} ⇄ ${T.B==='Cl'?'Cl⁻':'NO₂⁻'}</div></div>
+      <div class="stage"><div class="qs">Build this isomer</div><div class="pgbig" style="font-size:22px">${fm(T.f)}</div><p style="color:var(--ink2)">Place exactly <b>${T.nb}</b> <span style="color:${COL[T.B]};font-weight:900">● ${T.B==='Cl'?'Cl':'NO₂'}</span> ligands.</p>
+      <div class="row"><button class="btn" id="ck">Check</button><button class="btn ghost" data-go="learn-isomers">📖 Guide</button></div><div class="fb" id="fb"></div><div id="ex"></div></div></div>`;
+    Viewer($('#cv'),mol,{random:true,onPick:i=>{if(i<1||i>pos.length)return;is[i-1]=!is[i-1];mol.atoms[i][0]=is[i-1]?T.B:T.A;SFX.tick()}});
+    $('#rs').onclick=()=>{is.fill(false);mol.atoms.forEach((a,i)=>{if(i)a[0]=T.A})};
+    $('#ck').onclick=()=>{
+      const nb=is.filter(Boolean).length;let kind='';
+      if(nb===T.nb){if(sq){const b=is.map((x,i)=>x?i:-1).filter(x=>x>=0);kind=Math.abs(b[0]-b[1])===2?'trans':'cis'}else kind=classifyOct(is.map(x=>x?'B':'A')).name}
+      if(kind===T.want){const pts=tries?60:100;score+=pts;correct++;$('#sc').textContent=score;SFX.ok();confetti(40);
+        $('#fb').className='fb ok';$('#fb').innerHTML=`✔ That’s ${T.want}! +${pts}`;$('#ck').disabled=true;
+        $('#ex').innerHTML=`<div class="expl">${{cis:'The two B ligands are adjacent (90°).',trans:'The two B ligands are opposite each other (180°).',fac:'All three B ligands are mutually cis (90°) and occupy one face.',mer:'The three B ligands lie in one plane; two of them are trans (180°).'}[T.want]} Point group (ligands as points): <b>${pgHTML(T.pg)}</b>.</div><div class="row"><button class="btn" id="nx">${k+1<N?'Next →':'Finish'}</button></div>`;
+        $('#nx').onclick=()=>{k++;k<N?load():finish('hs-bld',{score,correct,total:N,xp:score/8,seconds:Math.round((Date.now()-t0)/1000)})};
+      }else{tries++;SFX.no();$('#fb').className='fb no';$('#fb').innerHTML=nb!==T.nb?`You placed ${nb}; you need exactly ${T.nb}.`:`That is the <b>${kind}</b> isomer. Rearrange the ligands.`}
+    };
+  }
+  load();
+};
+
+/* =====================================================================
+   CH 19 · GAME 6: Ligand Lab
+   ===================================================================== */
+const LIG=[
+ ['NH_3','ammine',0,1,'N'],['H_2O','aqua',0,1,'O'],['CO','carbonyl',0,1,'C'],['Cl^−','chlorido',-1,1,'Cl'],['CN^−','cyanido',-1,1,'C (or N)',1],
+ ['OH^−','hydroxido',-1,1,'O'],['SCN^−','thiocyanato',-1,1,'S or N',1],['NO_2^−','nitrito',-1,1,'N or O',1],['py','pyridine',0,1,'N'],['PPh_3','triphenylphosphane',0,1,'P'],
+ ['en','ethane-1,2-diamine',0,2,'N, N'],['ox^2−','oxalato',-2,2,'O, O'],['acac^−','pentane-2,4-dionato (acac)',-1,2,'O, O'],['bpy','2,2′-bipyridine',0,2,'N, N'],['phen','1,10-phenanthroline',0,2,'N, N'],
+ ['dien','diethylenetriamine',0,3,'N, N, N'],['tpy','2,2′:6′,2″-terpyridine',0,3,'N, N, N'],['edta^4−','ethylenediaminetetraacetato',-4,6,'2 N + 4 O']];
+const DENT={1:'monodentate',2:'bidentate',3:'tridentate',6:'hexadentate'};
+const CNQ=[['[Co(en)_3]^3+',6],['[Ni(edta)]^2−',6],['[Cu(ox)_2]^2−',4],['[Fe(phen)_3]^2+',6],['[PtCl_2(en)]',4],['[Co(dien)_2]^3+',6],['[Ni(en)_2(H_2O)_2]^2+',6],['[Cr(acac)_3]',6],['[Ag(NH_3)_2]^+',2],['[Ru(bpy)_3]^2+',6],['[Fe(tpy)_2]^2+',6],['[Pd(SCN)_2(bpy)]',4]];
+GAME['hs-lig']=function(){
+  const N=10;let k=0,score=0,correct=0,t0=Date.now();
+  const el=shell('hs-lig',`<span class="pill" id="rd"></span><span class="pill">⭐ <span id="sc">0</span></span>`);
+  const chg=c=>c===0?'0 (neutral)':String(c).replace('-','−');
+  function q(){
+    $('#rd').textContent=`${k+1}/${N}`;const ty=pick(['dent','chg','amb','name','cn','cn','dent']);let Q,ans,opts,why,R=x=>esc(x);
+    if(ty==='dent'){const L=pick(LIG);Q=`What is the denticity of <b>${fm(L[0])}</b> (${esc(L[1])})?`;ans=DENT[L[3]];opts=Object.values(DENT);why=`${fm(L[0])} binds through ${esc(L[4])}: ${DENT[L[3]]}.${L[3]>1?' Polydentate ligands form chelate rings, which gives extra stability (the chelate effect).':''}`}
+    else if(ty==='chg'){const L=pick(LIG);Q=`What is the charge of the ligand <b>${fm(L[0])}</b> (${esc(L[1])})?`;ans=chg(L[2]);opts=['0 (neutral)','−1','−2','−4'];why=`${esc(L[1])}: ${chg(L[2])}.`}
+    else if(ty==='amb'){const a=pick(LIG.filter(l=>l[5])),o=shuffle(LIG.filter(l=>!l[5])).slice(0,3);Q='Which of these ligands is <b>ambidentate</b>?';ans=a[0];opts=shuffle([a,...o].map(l=>l[0]));R=x=>fm(x);why=`${fm(a[0])} can bind through ${esc(a[4])} (but only one at a time). This gives rise to <b>linkage isomers</b>.`}
+    else if(ty==='name'){const L=pick(LIG.slice(0,8));Q=`In a complex’s name, the ligand <b>${fm(L[0])}</b> is called…`;ans=L[1];opts=shuffle([L[1],...shuffle(LIG.slice(0,8).filter(l=>l!==L).map(l=>l[1])).slice(0,3)]);why=`${fm(L[0])} → “${esc(L[1])}”. Anionic ligand names end in -o (chlorido, cyanido, hydroxido). Note the special names ammine (NH₃) and aqua (H₂O).`}
+    else{const [f,cn]=pick(CNQ);Q=`What is the <b>coordination number</b> of the metal in ${fm(f)}?`;ans=cn;opts=shuffle([...new Set([cn,...[2,3,4,6,8].filter(x=>x!==cn)])].slice(0,4));why=`Count the <b>donor atoms</b>, not the ligands: en, ox, bpy, phen and acac each give 2; dien and tpy give 3; edta gives 6. ${fm(f)} has CN = ${cn}.`}
+    el.innerHTML=`<div class="stage" style="max-width:720px;margin:0 auto"><div class="qs">Ligand Lab</div><div class="q">${Q}</div><div id="ans"></div><div id="ex"></div></div>`;
+    mcq($('#ans'),opts,ans,ok=>{if(ok){correct++;score+=100}$('#sc').textContent=score;
+      $('#ex').innerHTML=`<div class="expl">${why}</div><div class="row"><button class="btn" id="nx">${k+1<N?'Next →':'Finish'}</button></div>`;
+      $('#nx').onclick=()=>{k++;k<N?q():finish('hs-lig',{score,correct,total:N,xp:score/8,seconds:Math.round((Date.now()-t0)/1000)})}},{render:R});
+  }
+  q();
+};
+
+/* =====================================================================
+   CH 19 · GAME 7: Name That Complex
+   ===================================================================== */
+const NAMES=[
+ ['[Co(NH_3)_6]Cl_3','hexaamminecobalt(III) chloride',['hexaamminecobalt(II) chloride','hexaamminecobaltate(III) chloride','hexaaminocobalt(III) trichloride']],
+ ['[Co(NH_3)_5Cl]Cl_2','pentaamminechloridocobalt(III) chloride',['chloridopentaamminecobalt(III) chloride','pentaamminechloridocobalt(II) chloride','pentaamminechloridocobaltate(III) chloride']],
+ ['K_4[Fe(CN)_6]','potassium hexacyanidoferrate(II)',['potassium hexacyanidoiron(II)','potassium hexacyanidoferrate(III)','tetrapotassium hexacyanidoferrate(IV)']],
+ ['K_3[Fe(CN)_6]','potassium hexacyanidoferrate(III)',['potassium hexacyanidoferrate(II)','potassium hexacyanidoiron(III)','potassium hexacyanidoferrate(VI)']],
+ ['[Ni(CO)_4]','tetracarbonylnickel(0)',['tetracarbonylnickel(II)','tetracarbonylnickelate(0)','nickel tetracarbonate']],
+ ['[Cu(H_2O)_6]^2+','hexaaquacopper(II)',['hexaaquacuprate(II)','hexahydratecopper(II)','hexaaquacopper(I)']],
+ ['[PtCl_2(NH_3)_2]','diamminedichloridoplatinum(II)',['dichloridodiammineplatinum(II)','diamminedichloridoplatinate(II)','diamminedichloridoplatinum(IV)']],
+ ['K_2[PtCl_4]','potassium tetrachloridoplatinate(II)',['potassium tetrachloridoplatinum(II)','potassium tetrachloridoplatinate(IV)','dipotassium tetrachloroplatinum']],
+ ['[Cr(en)_3]Cl_3','tris(ethane-1,2-diamine)chromium(III) chloride',['triethane-1,2-diaminechromium(III) chloride','tris(ethane-1,2-diamine)chromate(III) chloride','tris(ethane-1,2-diamine)chromium(II) chloride']],
+ ['Na[Ag(CN)_2]','sodium dicyanidoargentate(I)',['sodium dicyanidosilver(I)','sodium dicyanidoargentate(II)','sodium dicyanidoargentium(I)']],
+ ['[Co(NH_3)_4Cl_2]Cl','tetraamminedichloridocobalt(III) chloride',['dichloridotetraamminecobalt(III) chloride','tetraamminedichloridocobalt(II) chloride','tetraamminedichloridocobaltate(III) chloride']],
+ ['Na_2[Zn(OH)_4]','sodium tetrahydroxidozincate(II)',['sodium tetrahydroxidozinc(II)','sodium tetrahydroxidozincate(IV)','disodium zinc tetrahydroxide']],
+ ['K_3[Cr(ox)_3]','potassium tris(oxalato)chromate(III)',['potassium trioxalatochromium(III)','potassium tris(oxalato)chromate(VI)','potassium tris(oxalato)chromium(III)']],
+ ['[CuCl_4]^2−','tetrachloridocuprate(II)',['tetrachloridocopper(II)','tetrachloridocuprate(IV)','tetrachloridocopperate(II)']],
+ ['[Co(en)_2Cl_2]^+','dichloridobis(ethane-1,2-diamine)cobalt(III)',['bis(ethane-1,2-diamine)dichloridocobalt(III)','dichloridodi(ethane-1,2-diamine)cobalt(III)','dichloridobis(ethane-1,2-diamine)cobalt(II)']],
+ ['[Fe(H_2O)_6]^3+','hexaaquairon(III)',['hexaaquaferrate(III)','hexaaquairon(II)','hexahydroiron(III)']]
+];
+GAME['hs-name']=function(){
+  const N=10,set=shuffle(NAMES).slice(0,N);let k=0,score=0,correct=0,t0=Date.now();
+  const el=shell('hs-name',`<span class="pill" id="rd"></span><span class="pill">⭐ <span id="sc">0</span></span>`);
+  function q(){
+    const [f,ans,wr]=set[k];$('#rd').textContent=`${k+1}/${N}`;
+    el.innerHTML=`<div class="stage" style="max-width:720px;margin:0 auto"><div class="qs">IUPAC nomenclature</div><div class="ion" style="font-size:32px;margin:6px 0 16px">${fm(f)}</div><div id="ans"></div><div id="ex"></div></div>`;
+    mcq($('#ans'),shuffle([ans,...wr]),ans,ok=>{if(ok){correct++;score+=100}$('#sc').textContent=score;
+      $('#ex').innerHTML=`<div class="expl"><b>Rules:</b> ① ligands in <b>alphabetical order</b>, ignoring multiplying prefixes (di-, tetra-, bis-, tris-); ② anionic ligands end in <b>-ido/-o</b> (chlorido, cyanido); NH₃ = ammine, H₂O = aqua, CO = carbonyl; ③ <b>bis/tris</b> for ligands whose names already contain a number or are in brackets; ④ an anionic complex takes <b>-ate</b> (ferrate, cuprate, argentate, platinate, zincate); ⑤ the oxidation state goes in Roman numerals; ⑥ the cation is named before the anion.<br><small>Older texts use chloro/cyano instead of chlorido/cyanido.</small></div><div class="row"><button class="btn" id="nx">${k+1<N?'Next →':'Finish'}</button></div>`;
+      $('#nx').onclick=()=>{k++;k<N?q():finish('hs-name',{score,correct,total:N,xp:score/8,seconds:Math.round((Date.now()-t0)/1000)})}},{one:true});
+  }
+  q();
+};
+
+/* ---------- wiring ---------- */
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go)}});
+$('#snd').onclick=()=>{soundOn=!soundOn;store('g0303321sound',soundOn);hdr()};
+route();
+})();
+</script>
+</body>
+</html>

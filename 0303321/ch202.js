@@ -1021,6 +1021,10 @@
 "lv":"B",
 "cards":[["Racah parameter B","Measures repulsion between d electrons"],["Nephelauxetic effect","<i>B</i> falls because the d cloud expands"],["Spin-only moment","√[<i>n</i>(<i>n</i> + 2)] μ<sub>B</sub>"],["Spin–orbit coupling λ","Interaction of spin and orbital moments"],["Spin crossover","Change between low and high spin with <i>T</i>, <i>p</i> or light"],["Curie and Néel points","Temperatures where magnetic order is lost"]]},{"k":"cards",
 "lab":"",
+"t":"Labs in the web slides",
+"lv":"B",
+"cards":[["● Basic labs","Spectra and colour, Beer–Lambert"],["▲ Intermediate labs","Transitions, Complex designer, Emission, 14 tutorials, Worked problems, Question bank"],["◆ Advanced labs","Microstates, Term symbols, Orgel diagrams, Tanabe–Sugano, Magnetism lab"]]},{"k":"cards",
+"lab":"",
 "t":"Can you do all of this?",
 "lv":"B",
 "cards":[["● Basic","use <i>A</i> = ε<i>cl</i><br>apply the selection rules<br>calculate μ<sub>so</sub>"],["▲ Intermediate","find a ground term<br>count and assign bands<br>read a χ<i>T</i> curve"],["◆ Advanced","use a Tanabe–Sugano diagram<br>find Δ<sub>o</sub> and <i>B</i><br>correct μ for spin–orbit coupling"]]}]};

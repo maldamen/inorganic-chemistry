@@ -936,6 +936,10 @@
 "lv":"B",
 "cards":[["LGO","Ligand group orbital: a combination of ligand orbitals with one symmetry label"],["Non-bonding","An orbital without a partner of the same symmetry"],["π donor","Filled ligand π set; makes Δ<sub>o</sub> smaller"],["π acceptor","Empty ligand π∗ set; makes Δ<sub>o</sub> larger"],["Back bonding","Metal t<sub>2g</sub> density moves into ligand π∗"],["18-electron rule","Bonding and t<sub>2g</sub> levels full, e<sub>g</sub>∗ empty"]]},{"k":"cards",
 "lab":"",
+"t":"Labs in the web slides",
+"lv":"B",
+"cards":[["● Basic labs","Spectra and colour"],["▲ Intermediate labs","Complex designer, Magnetism lab"]]},{"k":"cards",
+"lab":"",
 "t":"Can you do all of this?",
 "lv":"B",
 "cards":[["● Basic","draw both splitting diagrams<br>fill t<sub>2g</sub> and e<sub>g</sub><br>use the spectrochemical series"],["▲ Intermediate","calculate CFSE<br>decide high or low spin<br>count to 18"],["◆ Advanced","predict Jahn–Teller distortion<br>build the MO diagram<br>explain ν(CO) by back bonding"]]}]};
