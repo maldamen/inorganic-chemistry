@@ -22,7 +22,7 @@ let E;try{E=engine($('#gl'),ST)}catch(e){console.error(e);card.innerHTML='<p cla
 if(E){
 const N=S.N,saved=JSON.parse(JSON.stringify(N)),names=KIT.names(EX),L=own?lab(E,R2,N):labx(E,P,N,names),A=L.A;if(own)A.push(...instruments(E,['Molar mass']));const stage=()=>{L.stage&&L.stage(S.i);E.dirty=2};
 S.i=Math.min(S.i,A.length);
-const eqs=P.eq.map(q=>plain(q).split(/(?<=→)\s*/)).flat();chalk(['0303326  Practical Inorganic Chemistry',`Experiment ${P.id}:  ${plain(P.f||P.t)}`,...eqs.slice(0,4)]);
+const eqs=P.eq.slice(-2).map(q=>plain(q).split(/(?<=→)\s*/)).flat();chalk(['0303326  Practical Inorganic Chemistry',`Experiment ${P.id}:  ${plain(P.f||P.t)}`,...eqs.slice(0,4)]);
 $('#ex').innerHTML=`<b><span class="l">Experiment </span><span class="s">Exp. </span>${P.id}<span class="l">: ${P.t}</span></b><span class="l">Change the experiment</span><span class="s">Change</span>`;document.title=`Experiment ${P.id}, inorganic lab 3D 0303326`;
 /* marker over the next item */
 const mk=new T.Group(),mm=new T.MeshBasicMaterial({color:'#ff7a12',depthTest:false,transparent:true,opacity:.95}),cone=new T.Mesh(new T.ConeGeometry(.02,.042,20),mm);cone.rotation.x=Math.PI;cone.renderOrder=20;mk.add(cone);E.scene.add(mk);let mt=0;
