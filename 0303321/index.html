@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inorganic Chemistry 0303321</title>
+<meta name="description" content="Interactive lecture slides for Inorganic Chemistry 0303321, chapters 3, 19 and 20: symmetry, d-block chemistry, ligand field theory, spectra and magnetism.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&family=Jost:wght@500;600;700&family=Nunito+Sans:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14181f);--ink:light-dark(#281b10,#f3eee9);--fix:#281b10;--mut:light-dark(#5b5260,#b9b1bd);--line:light-dark(#dedce0,#3a3f49);--card:light-dark(#f4f3f5,#20252e);
+--blue:#4e91f0;--teal:#2cc3b4;--orange:#ff9514;--coral:#ee7661;--purple:#c097f8;--white:#fff;--slate:light-dark(#5b5260,#a69cab);--grey:light-dark(#b0abb3,#77707d);
+--navy:light-dark(#0b469b,#9cc3ff);--navy-f:#0b469b;--dteal:light-dark(#135f57,#7fe3d8);--dteal-f:#166158;--dcoral:light-dark(#8c2413,#ffab9b);--dcoral-f:#8c2413;
+--lblue:light-dark(#e4eefd,#1f3354);--lteal:light-dark(#dcf7f4,#153f3b);--lorange:light-dark(#ffeedb,#4a3210);--lcoral:light-dark(#fce9e6,#4d2620);--lpurple:light-dark(#f2eafe,#372a4e);--lgrey:light-dark(#ecebed,#343a45);
+--green:#1e8449;--amber:#9a6206;--red:#c0392b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Nunito Sans",Calibri,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+h1,h2,h3,button,select,nav,.pill{font-family:Jost,"Tw Cen MT","Century Gothic",sans-serif}h1,h2,h3,p{margin:0}
+button,select,input{font-size:16px;color:inherit}button{cursor:pointer;border:0;border-radius:22px;min-height:44px;padding:8px 18px;background:var(--navy-f);color:#fff;font-weight:600}
+button:disabled{opacity:.35;cursor:default}button.q{background:var(--card);color:var(--ink)}:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+header{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;padding:8px max(16px,2vw);border-bottom:1px solid var(--line)}header b{font:600 18px Jost,sans-serif;margin-right:auto}
+#wrap{flex:1;display:grid;grid-template-columns:minmax(0,1fr);min-height:0}
+#side{display:none}main{overflow:auto;padding:clamp(16px,2.4vw,34px) clamp(16px,3.4vw,54px)}main>div{max-width:1180px;margin:auto}
+footer{display:flex;gap:10px;align-items:center;padding:8px max(16px,2vw);border-top:1px solid var(--line)}footer .bar{flex:1;height:8px;border-radius:4px;background:var(--lgrey);overflow:hidden}.bar i{display:block;height:100%;background:var(--teal)}footer span{font-size:15px;white-space:nowrap}
+.pill{display:inline-block;color:#fff;border-radius:16px;padding:3px 14px;font-weight:600;font-size:15px;white-space:nowrap}.B{background:var(--green)}.I{background:var(--amber)}.A{background:var(--red)}
+.top{display:flex;gap:8px 18px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}h2{font-size:clamp(25px,3.2vw,38px);line-height:1.1;font-weight:700;flex:1 1 300px}
+.two{display:grid;gap:22px 36px;align-items:center}ul{margin:0;padding-left:1.2em}li{margin-bottom:.6em}li::marker{color:var(--blue)}.txt{font-size:clamp(17px,1.7vw,23px)}
+.box{border-radius:14px;padding:14px 18px}.note{background:var(--lorange);margin-top:20px}.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}.cards h3{font-size:21px;margin-bottom:6px}
+svg{display:block;width:100%;height:auto;max-height:62vh;font-family:Calibri,Carlito,sans-serif}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th{background:var(--navy-f);color:#fff;text-align:left;font-family:Jost,sans-serif}td,th{padding:8px 12px}tbody tr:nth-child(even){background:var(--lblue)}
+sub,sup{font-size:.7em;line-height:0}
+.st{display:flex;gap:14px;align-items:flex-start;margin:14px 0}.st>i,.act i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--blue);color:var(--fix);display:grid;place-items:center;font:600 17px Jost,sans-serif}.st p{padding-top:4px}
+.opt{display:grid;gap:8px;margin:10px 0}.opt button{text-align:left;border-radius:14px;background:var(--lblue);color:var(--ink);font:clamp(17px,1.4vw,20px) "Nunito Sans",sans-serif;padding:12px 18px}.opt .ok{background:var(--lteal)}.opt .no{background:var(--lcoral)}
+.ex{display:grid;gap:12px;margin-bottom:16px}.ex>.box:first-child{background:var(--card)}.ans{background:var(--lteal)}.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}
+.act{display:flex;gap:14px;align-items:center;background:var(--card);margin-bottom:12px}
+canvas{width:100%;aspect-ratio:1.15;max-height:60vh;touch-action:pan-y;cursor:grab;display:block}.mid{text-align:center;color:var(--mut);font-size:15px}
+label{display:block;margin-bottom:14px;font-weight:700}label output{float:right;font-weight:400}input[type=range]{width:100%;height:32px;accent-color:var(--blue);display:block}select{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:6px 10px;display:block}
+.outs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}.outs div{background:var(--lteal);border-radius:12px;padding:10px 14px;font-size:15px}.outs strong{display:block;font:600 25px/1.2 Jost,sans-serif}
+.part{display:grid;gap:26px;align-items:center}.disc{background:var(--blue);color:#fff;border-radius:50%;aspect-ratio:1;width:min(78vw,400px);display:grid;place-content:center;text-align:center;padding:12%;margin:auto}.disc h2{flex:none;font-size:clamp(27px,3.4vw,40px)}.disc p{font:600 20px Jost,sans-serif}
+.hero{position:relative;overflow:hidden;min-height:min(56vh,470px);display:flex;align-items:flex-end;justify-content:flex-end;margin:calc(-1*clamp(16px,2.4vw,34px)) calc(-1*clamp(16px,3.4vw,54px)) 26px;padding:30px clamp(20px,5vw,70px)}main>.hero{max-width:none}
+.hero svg{position:absolute;inset:0;width:100%;height:100%;max-height:none}.hero>div{position:relative;color:#fff;text-align:right;max-width:560px}h1{font-size:clamp(34px,5.4vw,60px);line-height:1.03;font-weight:600}
+.map{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));margin-top:16px}.map button{display:flex;gap:14px;align-items:center;justify-content:space-between;text-align:left;border-radius:14px;color:var(--ink);padding:16px 20px;font-size:19px}
+.map small{display:block;font:15px "Nunito Sans",sans-serif;color:var(--mut)}
+@media(min-width:900px){.two.v{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}.part{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.opt,.ex{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sim{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}}
+@media(min-width:1150px){#wrap{grid-template-columns:270px minmax(0,1fr)}#side{display:block;overflow:auto;border-right:1px solid var(--line);padding:14px 10px}#side button{display:block;width:100%;text-align:left;background:none;color:var(--ink);font-weight:500;border-radius:10px;padding:8px 12px;line-height:1.25}#side .on{background:var(--lblue);font-weight:700}}
+@media(max-width:640px){body{font-size:16px}table{font-size:14px}td,th{padding:7px 8px}footer span{font-size:13px}header b{display:none}header{justify-content:space-between}header button{padding:8px 13px}}
+</style></head><body>
+<header><b id="crs">Inorganic Chemistry 0303321</b><select id="lv" aria-label="Difficulty" style="width:auto;max-width:150px"><option value="">All levels</option><option value="B">● Basic</option><option value="I">▲ Intermediate</option><option value="A">◆ Advanced</option></select><button class="q" id="homeb">Chapters</button><button class="q" id="mapb">Map</button><button class="q" id="quizb">Quiz</button></header>
+<div id="wrap"><nav id="side" aria-label="Parts"></nav><main id="m" tabindex="-1"><div>Loading the slides…</div></main></div>
+<footer><button id="prev" aria-label="Previous slide">Back</button><div class="bar"><i id="pb" style="width:0"></i></div><span id="pos"></span><button id="next">Next</button></footer>
+<script src="course.js"></script>
+<script src="ch3.js"></script><script src="ch19.js"></script><script src="ch201.js"></script><script src="ch202.js"></script><script src="quiz.js"></script><script src="q3.js"></script><script src="q19.js"></script><script src="q201.js"></script><script src="q202.js"></script>
+<script>
+{const $=i=>document.getElementById(i),LV={B:'● Basic',I:'▲ Intermediate',A:'◆ Advanced'},F=['lblue','lteal','lorange','lpurple','lcoral','lgrey'],C=self.COURSE,CH=self.CH||{};
+let ch=0,i=-1,qz='',deck=[],shown=0,stop=null,done={};try{done=JSON.parse(localStorage.getItem('q'+C.code)||'{}')}catch(e){}
+const pill=l=>`<span class="pill ${l}">${LV[l]}</span>`,num=(v,d)=>d==='e'?(v>=.01&&v<1e4?String(+v.toPrecision(3)):(e=>e[0]+' × 10<sup>'+String(+e[1]).replace('-','−')+'</sup>')(v.toExponential(2).split('e'))):v.toFixed(d).replace('-','−');
+function build(){const D=CH[ch];deck=[];const f=$('lv').value;D.parts.forEach((p,pi)=>{const s=p.s.filter(x=>!f||(x.k=='exercises'?x.x.some(e=>e[0]==f):x.lv==f));if(!s.length)return;deck.push({k:'part',p,pi});s.forEach((x)=>deck.push({...x,pi,id:pi+'.'+p.s.indexOf(x)}))});D.end.forEach((x,n)=>deck.push({...x,pi:-1,id:'e'+n}))}
+function go(c,n){location.hash=c?'ch'+c+(n>=0?'-'+(n+1):''):'home'}
+function route(){const z=self.QZ&&/^#?ch(\d+)-(daily|practice)$/.exec(location.hash),m=z||/^#?ch(\d+)(?:-(\d+))?$/.exec(location.hash);const c=m&&CH[m[1]]?+m[1]:0;if(c&&c!==ch){ch=c;build()}ch=c;qz=c&&z?z[2]:'';i=c&&!z&&m[2]?Math.min(+m[2]-1,deck.length-1):-1;draw()}
+const vis=s=>s.svg?s.svg:s.model?`<canvas id="cv" role="img" aria-label="${s.model.alt}"></canvas><p class="mid">${s.model.alt}. Drag to rotate. <button class="q" id="spin">Spin</button></p>`:s.table?`<div class="scroll"><table><thead><tr>${s.table.head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${s.table.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'';
+const ul=b=>b.length>1?`<ul class="txt">${b.map(x=>`<li>${x}</li>`).join('')}</ul>`:`<p class="txt">${b[0]}</p>`;
+const V={
+part:s=>`<div class="part"><div class="disc"><p>Part ${s.pi+1}</p><h2>${s.p.t}</h2></div><div>${pill(s.p.lv)}<h3 style="font-size:23px;margin:14px 0 8px">By the end of this part you can</h3>${ul(s.p.goals)}<div class="box note"><b>You need to know</b><p>${s.p.need}</p></div></div></div>`,
+concept:s=>{const v=vis(s);return `<div class="two ${v&&!s.wide?'v':''}">${ul(s.b)}${v?`<div>${v}</div>`:''}</div>${s.note?`<div class="box note">${s.note}</div>`:''}`},
+cards:s=>`${s.b?ul(s.b)+'<br>':''}<div class="cards">${s.cards.map((c,n)=>`<div class="box" style="background:var(--${F[n%6]})"><h3>${c[0]}</h3>${c[1].split('<br>').map(p=>`<p style="margin-bottom:6px">${p}</p>`).join('')}</div>`).join('')}</div>`,
+example:s=>`<div class="box txt" style="background:var(--lblue)">${s.q}</div>${s.steps.map((t,n)=>`<div class="st" ${n<shown?'':'hidden'}><i>${n+1}</i><p class="txt">${t}</p></div>`).join('')}${shown>s.steps.length?`<div class="box txt ans"><b>Answer.</b> ${s.a}</div>`:`<p style="margin-top:16px"><button id="step">${shown<s.steps.length?'Show step '+(shown+1):'Show the answer'}</button></p>`}`,
+quiz:s=>`<h3 style="font-size:23px;margin-bottom:12px">${s.q}</h3>${s.o.map((o,n)=>`<div class="opt"><button data-o="${n}"><b>${'ABCDE'[n]}</b>&ensp;${o[0]}</button><div class="box" hidden></div></div>`).join('')}`,
+exercises:s=>s.x.map((e,n)=>$('lv').value&&e[0]!=$('lv').value?'':`<div class="ex"><div class="box"><div class="row">${pill(e[0])}<button data-a="${n}">Show answer</button></div><p class="txt"><b>${s.n0+n}.</b> ${e[1]}</p></div><div class="box ans txt" hidden>${e[2]}</div></div>`).join(''),
+tutorial:s=>`<div class="box txt" style="background:var(--lpurple);margin-bottom:16px">${s.q}</div>${s.s.map((e,n)=>`<div class="ex"><div class="box"><div class="row"><b>Step ${n+1}</b><button data-a="${n}">Check</button></div><p class="txt">${e[0]}</p></div><div class="box ans txt" hidden>${e[1]}</div></div>`).join('')}`,
+mistake:s=>`<div class="box txt" style="background:var(--lcoral)"><b>A student wrote:</b><p>${s.w}</p></div><p style="margin:18px 0"><button data-a="0">Find the mistake</button></p><div class="ex ans0" hidden><div class="box txt"><b>What is wrong</b><p>${s.e}</p></div><div class="box ans txt"><b>Corrected</b><p>${s.r}</p></div></div>`,
+activity:s=>`<div class="box txt" style="background:var(--lpurple);margin-bottom:16px"><b>${s.time}.</b> ${s.need}</div>${s.s.map((t,n)=>`<div class="box act"><i>${n+1}</i><p class="txt">${t}</p></div>`).join('')}`,
+sim:s=>s.sim&&s.sim.inputs?`<div class="two sim"><div><div id="in">${s.sim.inputs.map((n,k)=>n.opts?`<label>${n.label}<select id="s${k}">${n.opts.map((o,j)=>`<option value="${j}">${o._n}</option>`).join('')}</select></label>`:`<label>${n.label}<output id="o${k}"></output><input type="range" id="s${k}" min="${n.min}" max="${n.max}" step="${n.step}" value="${n.val}"></label>`).join('')}</div>${ul(s.b)}</div><div><div class="outs" id="out"></div><p id="say" class="txt"></p><div id="plot"></div></div></div>`:V.concept(s)};
+function draw(){stop&&stop();stop=null;const D=CH[ch];$('mapb').hidden=!ch;$('lv').hidden=!ch||!!qz;$('quizb').hidden=!self.QZ||!ch;side();
+ if(!ch){$('m').innerHTML=hero(C.title,C.code+' · '+C.by)+`<div class="map">${C.chapters.map(([n,t,l],k)=>`<button style="background:var(--${F[k%4]})" ${CH[n]?`data-c="${n}"`:'disabled'}><span>Chapter ${l||n}<small>${t}</small></span><span>${CH[n]?'Open':'In preparation'}</span></button>`).join('')}</div>`+(self.QZ?QZ.homeCards(F):'')+`<p class="txt" style="margin-top:26px"><a href="../" style="color:var(--navy)">All courses and labs</a></p>`;}
+ else if(qz){stop=QZ.open($('m'),ch,qz)}
+ else if(i<0){const all=D.parts.flatMap((p,a)=>p.s.map((x,b)=>[x,a+'.'+b])).filter(x=>x[0].k=='quiz'),r=all.filter(x=>done[ch+'/'+x[1]]).length;
+  $('m').innerHTML=hero('Chapter '+(D.lab||D.num||ch),D.title)+(self.QZ?QZ.cards(ch):'')+`<p class="txt">Quick checks answered correctly on this device: <b>${r} of ${all.length}</b></p><div class="map">${D.parts.map((p,k)=>{const n=deck.findIndex(x=>x.k=='part'&&x.pi==k);return `<button style="background:var(--${F[k%4]})" ${n<0?'disabled':`data-n="${n}"`}><span>${k+1}&ensp;${p.t}</span>${pill(p.lv)}</button>`}).join('')}</div>`}
+ else{const s=deck[i];$('m').innerHTML=`<div>${s.k=='part'?'':`<div class="top"><h2>${s.lab?s.lab+': ':''}${s.t}</h2>${s.k=='exercises'?'':pill(s.lv)}</div>`}${V[s.k](s)}</div>`;
+  if(s.model)stop=mol($('cv'),s.model);if(s.sim&&s.sim.inputs)sim(s.sim)}
+ $('pb').style.width=(i+1)/(deck.length||1)*100+'%';$('pos').textContent=ch?(qz?(qz=='daily'?'Daily quiz':'Practice'):i<0?'Map':(i+1)+' of '+deck.length):'';$('prev').disabled=!ch;$('next').disabled=!ch||!!qz||i>=deck.length-1}
+const hero=(t,u)=>`<div class="hero"><svg viewBox="0 0 1000 460" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><circle cx="720" cy="470" r="440" fill="var(--blue)"/><circle cx="170" cy="120" r="82" fill="var(--purple)"/><path d="M380 -10V70L520 -10" fill="none" stroke="var(--orange)" stroke-width="10"/><path d="M-10 230H74V340H-10" fill="none" stroke="var(--orange)" stroke-width="10"/><path d="M110 440A150 150 0 0 1 250 300" fill="none" stroke="var(--teal)" stroke-width="10" stroke-dasharray="28 26" stroke-linecap="round"/><circle cx="640" cy="0" r="38" fill="var(--teal)"/></svg><div><h1>${t}</h1><p style="font-size:20px;margin-top:8px">${u}</p></div></div>`;
+function side(){const D=CH[ch];$('side').innerHTML=(D?D.parts:[]).map((p,k)=>{const n=deck.findIndex(x=>x.k=='part'&&x.pi==k);return n<0?'':`<button data-n="${n}" class="${deck[i]&&deck[i].pi==k?'on':''}">${k+1}&ensp;${p.t}</button>`}).join('')}
+function next(){if(qz)return;const s=deck[i];if(s&&s.k=='example'&&shown<=s.steps.length){shown++;draw();return}if(i<deck.length-1){shown=0;go(ch,i+1)}}
+function prev(){shown=0;qz?go(ch):i<0?go(0):go(ch,i-1)}
+$('next').onclick=next;$('prev').onclick=prev;$('homeb').onclick=()=>go(0);$('mapb').onclick=()=>go(ch);$('quizb').onclick=()=>location.hash='ch'+ch+'-daily';$('lv').onchange=()=>{build();go(ch);route()};
+document.addEventListener('keydown',e=>{if(!ch||qz||/INPUT|SELECT/.test(e.target.tagName))return;if(e.key=='ArrowRight'||e.key=='PageDown'){e.preventDefault();next()}if(e.key=='ArrowLeft'||e.key=='PageUp'){e.preventDefault();prev()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.c)go(+d.c);else if(d.n)go(ch,+d.n);else if(b.id=='step'){shown++;draw();$('step')&&$('step').focus()}
+ else if(d.a!=null){const x=b.closest('.ex')?b.closest('.ex').lastElementChild:document.querySelector('.ans0');x.hidden=!x.hidden;if(b.textContent=='Show answer'||b.textContent=='Hide answer')b.textContent=x.hidden?'Show answer':'Hide answer'}
+ else if(d.o!=null){const s=deck[i],o=s.o[d.o],x=b.nextElementSibling;b.className=x.className='box '+(o[1]?'ok':'no');x.innerHTML=`<b>${o[1]?'✓ Correct.':'✗ Not this one.'}</b> ${o[2]}`;x.hidden=false;if(o[1]){done[ch+'/'+s.id]=1;try{localStorage.setItem('q'+C.code,JSON.stringify(done))}catch(_){}}}});
+addEventListener('hashchange',()=>{shown=0;route();$('m').scrollTop=0});
+function sim(S){const val={};const upd=()=>{S.inputs.forEach((n,k)=>{const e=$('s'+k);if(n.opts)val[n.id]=n.opts[+e.value];else{const x=+e.value;val[n.id]=n.log?10**x:x;$('o'+k).innerHTML=(n.log?num(10**x,'e'):fm(x))+' '+n.unit}});
+  $('out').innerHTML=S.outs.map(o=>`<div>${o.label}<strong>${num(o.f(val),o.dp)}</strong>${o.unit}</div>`).join('');$('say').textContent=S.say?S.say(val):'';if(S.plot)plot(S,val)};$('in').oninput=upd;upd()}
+const fm=v=>String(+v.toFixed(6)).replace('-','−');
+function nice(a,b){const r=b-a||1;let s=10**Math.floor(Math.log10(r/4));for(const m of[1,2,2.5,5,10])if(r/(s*m)<=6){s*=m;break}return[Math.floor(a/s+1e-9)*s,Math.ceil(b/s-1e-9)*s,s]}
+function plot(S,val){const p=S.plot,n=S.inputs.find(q=>q.id==p.x),W=600,H=360,L=66,T=14,w=W-L-14,h=H-T-(p.series.length>1?84:54),P=['blue','coral','teal','orange','purple'];const xs=[...Array(121)].map((_,k)=>n.min+(n.max-n.min)*k/120),ys=p.series.map(s=>xs.map(x=>s.f({...val,[p.x]:n.log?10**x:x})));
+ const now=p.series.map(s=>s.f(val));let[lo,hi,st]=p.ylim&&now.every(v=>v>=p.ylim[0]&&v<=p.ylim[1])?p.ylim:nice(Math.min(...ys.flat()),Math.max(...ys.flat()));st=st||nice(lo,hi)[2];const xt=nice(n.min,n.max)[2],X=x=>L+(x-n.min)/(n.max-n.min)*w,Y=y=>T+h-(Math.max(lo-(hi-lo),Math.min(hi+(hi-lo),y))-lo)/(hi-lo)*h;let o=`<clipPath id="clp"><rect x="${L}" y="${T-2}" width="${w}" height="${h+4}"/></clipPath>`;
+ for(let y=lo;y<=hi+1e-9;y+=st)o+=`<line x1="${L}" x2="${L+w}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(y)+5}" text-anchor="end">${fm(y)}</text>`;
+ for(let x=Math.ceil(n.min/xt-1e-9)*xt;x<=n.max+1e-9;x+=xt)o+=`<text x="${X(x)}" y="${T+h+20}" text-anchor="middle">${fm(x)}</text>`;
+ const cur=n.log?Math.log10(val[p.x]):val[p.x];o+=`<line x1="${X(cur)}" x2="${X(cur)}" y1="${T}" y2="${T+h}" stroke="var(--slate)" stroke-dasharray="5 5"/>`;
+ ys.forEach((y,k)=>{o+=`<path clip-path="url(#clp)" d="M${y.map((v,j)=>X(xs[j]).toFixed(1)+' '+Y(v).toFixed(1)).join('L')}" fill="none" stroke="var(--${P[k]})" stroke-width="3"/>`;const c=p.series[k].f(val);if(c>=lo&&c<=hi)o+=`<circle cx="${X(cur)}" cy="${Y(c)}" r="6" fill="var(--${P[k]})"/>`});
+ o+=`<text x="${L+w/2}" y="${T+h+42}" text-anchor="middle">${p.xl}</text><text transform="translate(16 ${T+h/2}) rotate(-90)" text-anchor="middle">${p.yl}</text>`;
+ if(p.series.length>1){const g=w/p.series.length;p.series.forEach((s,k)=>o+=`<rect x="${L+g*k}" y="${H-20}" width="13" height="13" rx="3" fill="var(--${P[k]})"/><text x="${L+g*k+18}" y="${H-8}">${s.n}</text>`)}
+ $('plot').innerHTML=`<svg viewBox="0 0 ${W} ${H}" font-size="14" fill="var(--ink)" role="img" aria-label="${p.yl} against ${p.xl}">${o}</svg>`}
+function mol(cv,m){const g=cv.getContext('2d'),css=n=>{const e=document.createElement('i');e.style.color=`var(--${n})`;document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c},K={};let ry=m.ry,rx=m.rx,raf=0,spin=false,dr=null;
+ const col=n=>K[n]||(K[n]=css(n)),pr=([x,y,z])=>{const a=x*Math.cos(ry)+z*Math.sin(ry),c=-x*Math.sin(ry)+z*Math.cos(ry);return[a,-(y*Math.cos(rx)-c*Math.sin(rx)),y*Math.sin(rx)+c*Math.cos(rx)]};
+ const R=Math.max(...m.a.map(a=>Math.hypot(a[1],a[2],a[3])),...m.ax.map(a=>Math.hypot(a[0],a[1],a[2])),...m.pl.flat().map(a=>Math.hypot(...a)))+.55;
+ function paint(){const d=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(!W)return;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,W/2*d,H/2*d);const k=Math.min(W,H)/2/R,P=m.a.map(a=>pr(a.slice(1,4))),it=[];
+  m.pl.forEach(q=>{const c=q.map(pr);it.push([-99,()=>{g.beginPath();c.forEach((p,j)=>g[j?'lineTo':'moveTo'](p[0]*k,p[1]*k));g.closePath();g.globalAlpha=.25;g.fillStyle=col('teal');g.fill();g.globalAlpha=1;g.strokeStyle=col('teal');g.lineWidth=1;g.stroke()}])});
+  m.ax.forEach(q=>{const a=pr(q.slice(0,3));it.push([-98,()=>{g.setLineDash([7,6]);g.strokeStyle=col('coral');g.lineWidth=2;g.beginPath();g.moveTo(-a[0]*k,-a[1]*k);g.lineTo(a[0]*k,a[1]*k);g.stroke();g.setLineDash([]);if(q[3]){g.fillStyle=col('ink');g.font='700 16px "Nunito Sans"';g.fillText(q[3].replace(/_\{?(\w+)\}?/g,'$1'),a[0]*k+6,a[1]*k)}}])});
+  m.b.forEach(b=>{const p=P[b[0]],q=P[b[1]];it.push([Math.min(p[2],q[2])-.01,()=>{g.strokeStyle=col(b[2]?'grey':'slate');g.lineWidth=b[2]?2:Math.max(3,k*.1);g.setLineDash(b[2]?[5,5]:[]);g.beginPath();g.moveTo(p[0]*k,p[1]*k);g.lineTo(q[0]*k,q[1]*k);g.stroke();g.setLineDash([])}])});
+  m.a.forEach((a,j)=>{const p=P[j],e=m.el[a[0]],r=e[0]*m.rs*k*(1+.08*p[2]/R);it.push([p[2],()=>{const x=p[0]*k,y=p[1]*k;g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=col(e[1]);g.fill();const h=g.createRadialGradient(x-r*.35,y-r*.4,r*.05,x,y,r);h.addColorStop(0,'rgba(255,255,255,.75)');h.addColorStop(.45,'rgba(255,255,255,0)');h.addColorStop(1,'rgba(0,0,0,.28)');g.fillStyle=h;g.fill();if(a[4]){g.fillStyle=/^l/.test(e[1])?col('ink'):'#281b10';g.font='700 14px "Nunito Sans"';g.textAlign='center';g.fillText(a[4].replace(/[_^{}]/g,''),x,y+5);g.textAlign='start'}}])});
+  it.sort((a,b)=>a[0]-b[0]).forEach(q=>q[1]())}
+ const tick=()=>{if(!spin)return;ry+=.012;paint();raf=requestAnimationFrame(tick)};
+ cv.onpointerdown=e=>{dr=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!dr)return;ry+=(e.clientX-dr[0])*.01;rx+=(e.clientY-dr[1])*.01;dr=[e.clientX,e.clientY];paint()};cv.onpointerup=cv.onpointercancel=()=>dr=null;
+ $('spin').onclick=()=>{spin=!spin;$('spin').textContent=spin?'Stop':'Spin';tick()};const ro=new ResizeObserver(paint);ro.observe(cv);return()=>{spin=false;cancelAnimationFrame(raf);ro.disconnect()}}
+$('crs').textContent=C.title+' '+C.code;route()}
+</script></body></html>

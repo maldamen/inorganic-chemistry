@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Prof. Dr. Murad A. AlDamen">
+<title>Inorganic lab 3D 0303326</title>
+<meta name="description" content="A 3D laboratory in the browser for the 30 experiments of practical inorganic chemistry, 0303326.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="app3d.css">
+<link rel="stylesheet" href="app3d_tools.css">
+</head>
+<body>
+<canvas id="gl" aria-label="3D laboratory. Drag to look round, tap equipment to use it. Every action also has a button on the task card."></canvas>
+<div id="tip" hidden></div>
+<header><button type="button" class="ti" id="ex" aria-haspopup="dialog"><b>Inorganic lab in 3D</b></button><nav><label>Go to <select id="go"></select></label><button id="nb-b" type="button">Notebook</button><button id="hp-b" type="button">Help</button></nav></header>
+<section id="card" aria-live="polite"><p id="load">Setting up the laboratory.</p></section>
+<dialog id="pk" aria-labelledby="pk-t"></dialog>
+<dialog id="ins" aria-labelledby="ins-t"></dialog>
+<dialog id="dat" aria-labelledby="dat-t"></dialog>
+<dialog id="nb" aria-labelledby="nb-t"></dialog>
+<dialog id="hp" aria-labelledby="hp-t"><form method="dialog"><h2 id="hp-t">How to work in the lab</h2>
+<ul><li>Drag to look round. Use the wheel or two fingers to zoom.</li><li>Tap the name of the experiment at the top to choose another one.</li><li>Tap a piece of equipment to pick it up. Then tap the place where you want to use it.</li><li>The orange arrow shows the next item. You can switch it off below.</li><li>Tap equipment that is far away, or use Go to, to walk there.</li><li>On a keyboard, click the room first. W, A, S and D walk and the arrow keys look round.</li><li>Do it for me on the task card does the action without the 3D view.</li></ul>
+<label class="ck"><input type="checkbox" id="hint" checked> Show the orange arrow</label>
+<p class="sb">The masses, times and instrument readings of the virtual run are simulated. Each instrument says whether its data are course data, literature values or a model.</p>
+<div class="row"><button class="p" value="x">Back to the lab</button><button type="button" id="again">Start this experiment again</button></div></form></dialog>
+<footer>Prof. Dr. Murad A. AlDamen, The University of Jordan · <a href="../" style="color:inherit;pointer-events:auto">All courses and labs</a></footer>
+<script src="instruments.js"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

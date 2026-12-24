@@ -1,0 +1,93 @@
+/* The laboratory: walls, floor, furniture, lamps and the things that never move. Units are metres. */
+import * as T from './three.module.min.js';
+const TAU=Math.PI*2;
+export const rnd=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+export function canvas(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
+const S=(color,roughness=.6,metalness=0,o={})=>new T.MeshStandardMaterial({color,roughness,metalness,...o});
+export const M={
+ wall:S('#f0eadc',.93),white:S('#eef0f0',.38),door:S('#dfe5e6',.42),grey:S('#9aa3a8',.5),dark:S('#23272b',.42),black:S('#101214',.35),top:S('#2b2f33',.28),steel:S('#c6ccd0',.24,1),brush:S('#aab2b7',.42,1),chrome:S('#e6eaec',.08,1),
+ hood:S('#d5dadb',.45),wood:S('#a9784c',.6),red:S('#b3201c',.35),yellow:S('#f0b51d',.5),plum:S('#5c1338',.5),porcelain:S('#f7f6f1',.16),rubber:S('#2c2a2a',.85),tube:S('#a8452c',.6),ceramic:S('#f3f4f4',.12),stone:S('#55585c',.35),paper:S('#fbfaf5',.95),lamp:new T.MeshBasicMaterial({color:'#ffffff'}),skirt:S('#59636a',.7),amber:new T.MeshPhysicalMaterial({color:'#5a2608',roughness:.08,transparent:true,opacity:.86,clearcoat:1}),cap:S('#1a1c1f',.5),blue:S('#2a5f8f',.5),skin:S('#3f7fb5',.55)};
+/* colours and surfaces after the photographs of the teaching laboratory: red-brown wooden cabinets, worn grey worktops, cream walls */
+const tile=(t,a,b)=>{t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(a,b);return t};
+const grain=(a,b)=>tile(canvas(512,512,(c,w,h)=>{c.fillStyle=a;c.fillRect(0,0,w,h);for(let i=0;i<260;i++){c.strokeStyle=rnd(i)>.5?b:'#c98a5c';c.globalAlpha=.05+.16*rnd(i+3);c.lineWidth=.6+2.6*rnd(i+7);const x=rnd(i+1)*w,k=10*rnd(i+5);c.beginPath();c.moveTo(x,0);c.bezierCurveTo(x+k,h*.3,x-k,h*.7,x,h);c.stroke()}}),1.7,1);
+const worn=()=>tile(canvas(1024,1024,(c,w,h)=>{c.fillStyle='#69757a';c.fillRect(0,0,w,h);for(let i=0;i<420;i++){c.globalAlpha=.03+.05*rnd(i+2);c.fillStyle=rnd(i)>.5?'#a9b3b5':'#4f595d';c.beginPath();c.ellipse(rnd(i+4)*w,rnd(i+8)*h,20+90*rnd(i+6),6+26*rnd(i+9),rnd(i+1)*3,0,7);c.fill()}for(let i=0;i<120;i++){c.globalAlpha=.12;c.strokeStyle='#c3cbcc';c.lineWidth=1;const x=rnd(i+40)*w,y=rnd(i+50)*h;c.beginPath();c.moveTo(x,y);c.lineTo(x+60*rnd(i)-30,y+40*rnd(i+60)-20);c.stroke()}}),1,1);
+M.door=new T.MeshStandardMaterial({map:grain('#83492c','#4c2513'),roughness:.5});M.case=new T.MeshStandardMaterial({map:grain('#63341f','#371a0d'),roughness:.55});M.top=new T.MeshStandardMaterial({map:worn(),roughness:.42});M.stone=M.top;M.stool=S('#2c1c16',.5);M.leaf=S('#4f8a2f',.55,0,{side:T.DoubleSide});M.board=S('#2f5a45',.8);
+/* parts that share a material are joined into one mesh, so the room draws fast */
+const bag=new Map();
+export function put(g,m,x=0,y=0,z=0,ry=0,rx=0,rz=0,parent){const n=g.index?g.toNonIndexed():g.clone();const q=new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,ry,rz,'YXZ')).setPosition(x,y,z);n.applyMatrix4(parent?parent.clone().multiply(q):q);if(!bag.has(m))bag.set(m,[]);bag.get(m).push(n)}
+export function bake(scene){for(const[m,L]of bag){const n=L.reduce((a,g)=>a+g.attributes.position.count,0),out=new T.BufferGeometry();for(const[k,s]of[['position',3],['normal',3],['uv',2]]){const A=new Float32Array(n*s);let o=0;for(const g of L){A.set(g.attributes[k].array,o);o+=g.attributes[k].array.length}out.setAttribute(k,new T.BufferAttribute(A,s))}const me=new T.Mesh(out,m);me.castShadow=m!==M.lamp&&m!==M.wall;me.receiveShadow=true;scene.add(me)}bag.clear()}
+export const box=(w,h,d)=>new T.BoxGeometry(w,h,d);
+export const cyl=(r,h,n=24,r2=r)=>new T.CylinderGeometry(r2,r,h,n);
+export function rbox(w,h,d,r=.008){const s=new T.Shape(),x=w/2-r,y=h/2-r;s.moveTo(-x,-h/2+r*.0+0);s.absarc(x,-y,r*.999,-Math.PI/2,0);s.absarc(x,y,r*.999,0,Math.PI/2);s.absarc(-x,y,r*.999,Math.PI/2,Math.PI);s.absarc(-x,-y,r*.999,Math.PI,Math.PI*1.5);const b=Math.min(r,.006),g=new T.ExtrudeGeometry(s,{depth:d-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelOffset:-b,bevelSegments:2,curveSegments:4});g.translate(0,0,-d/2+b);return g}
+export const lathe=(p,n=40)=>new T.LatheGeometry(p.map(a=>new T.Vector2(a[0],a[1])),n);
+
+function counter(x,z,len,ry,o={}){const B=new T.Matrix4().makeRotationY(ry).setPosition(x,0,z),P=(g,m,a,b,c,r=0)=>put(g,m,a,b,c,r,0,0,B),d=.68,n=Math.max(1,Math.round(len/.55)),w=len/n;
+ P(box(len,.1,d-.1),M.skirt,0,.05,-.05);P(box(len,.78,d-.04),M.case,0,.49,-.02);P(rbox(len+.02,.036,d+.03,.006),o.top||M.top,0,.902,.01);
+ for(let i=0;i<n;i++){const a=-len/2+w*(i+.5);if(i%3===1&&!o.doors)for(let k=0;k<4;k++){P(rbox(w-.012,.182,.02,.004),M.door,a,.205+k*.192,d/2-.03);P(rbox(.14,.012,.022,.004),M.brush,a,.262+k*.192,d/2-.006)}else{P(rbox(w-.012,.76,.02,.004),M.door,a,.49,d/2-.03);P(rbox(.012,.15,.022,.004),M.brush,a+(i%2?-1:1)*(w/2-.05),.74,d/2-.006)}}
+ if(o.back)P(box(len,.1,.02),M.top,0,.97,-d/2+.01)}
+const SYM='H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'.split(' ');
+function cell(z){if(z===1)return[0,0];if(z===2)return[17,0];const st=[2,10,18,36,54,86];let p=st.findLastIndex(s=>z>s)+1,i=z-st[p-1];if(p<=2)return[i<=2?i-1:i+9,p];if(p<=4)return[i-1,p];if(i<=2)return[i-1,p];if(i<=17)return[i,p+2.5-0];return[i-15,p]}
+const poster=()=>canvas(1440,820,(c,w,h)=>{c.fillStyle='#fbfaf6';c.fillRect(0,0,w,h);c.fillStyle='#3b0d25';c.font='700 46px Arial';c.fillText('Periodic table of the elements',60,72);SYM.forEach((s,i)=>{const z=i+1,[a,b]=cell(z),x=60+a*73.5,y=110+b*72,tm=a>1&&a<12&&b<8;c.fillStyle=b>7?'#e7d2dd':tm?'#f1b27a':a<2?'#e98f86':a>16?'#a9cbe6':a>12?'#b9dcc4':'#ddd9c8';c.fillRect(x,y,70,68);c.fillStyle='#20161b';c.font='700 27px Arial';c.fillText(s,x+9,y+48);c.font='14px Arial';c.fillText(z,x+9,y+19)});c.strokeStyle='#5c1338';c.lineWidth=5;const[a,b]=cell(27);c.strokeRect(60+a*73.5,110+b*72,70,68)});
+const rules=()=>canvas(700,980,(c,w,h)=>{c.fillStyle='#ffffff';c.fillRect(0,0,w,h);c.fillStyle='#1f6f45';c.fillRect(0,0,w,150);c.fillStyle='#fff';c.font='700 62px Arial';c.fillText('Safety rules',50,98);c.fillStyle='#1c2420';c.font='700 36px Arial';['Wear goggles, coat and gloves','Tie back long hair','No food or drink','Work in the fume hood','Know the shower and eyewash','Label every bottle','Use the right waste bottle','Wash your hands'].forEach((t,i)=>{c.fillStyle='#1f6f45';c.beginPath();c.arc(66,222+i*92,12,0,7);c.fill();c.fillStyle='#1c2420';c.fillText(t,100,235+i*92)})});
+const sky=()=>canvas(512,768,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#a9d2f2');g.addColorStop(.6,'#eef5f2');g.addColorStop(1,'#8fa06a');c.fillStyle=g;c.fillRect(0,0,w,h);c.filter='blur(5px)';for(let i=0;i<520;i++){const y=h*(.3+.7*Math.sqrt(rnd(i))),q=rnd(i+2);c.fillStyle=['#48702f','#6b9440','#86ab4f','#b5c46a','#35562a'][Math.floor(q*5)];c.globalAlpha=.75;c.beginPath();c.arc(rnd(i+11)*w,y+60*Math.sin(rnd(i+11)*9),8+22*rnd(i+4),0,7);c.fill()}});
+const tiles=()=>{const t=canvas(512,512,(c,w)=>{for(let i=0;i<2;i++)for(let j=0;j<2;j++){const v=176+10*rnd(i*2+j);c.fillStyle=`rgb(${v},${v+2},${v})`;c.fillRect(i*256,j*256,256,256);for(let k=0;k<900;k++){c.fillStyle=`rgba(${rnd(k+i)>.5?'90,96,96':'255,255,255'},.13)`;c.fillRect(i*256+rnd(k*3+i)*254,j*256+rnd(k*7+j)*254,2,2)}}c.strokeStyle='#8b908e';c.lineWidth=3;c.strokeRect(0,0,256,256);c.strokeRect(256,256,256,256);c.strokeRect(256,0,256,256);c.strokeRect(0,256,256,256)});t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(8/1.2,6/1.2);return t};
+const LB={};
+export function label(lines,col='#5c1338'){const k=lines.join()+col;return LB[k]=LB[k]||new T.MeshStandardMaterial({roughness:.8,map:canvas(256,160,(c,w,h)=>{c.fillStyle='#fdfcf8';c.fillRect(0,0,w,h);c.fillStyle=col;c.fillRect(0,0,w,30);c.fillStyle='#17191c';c.textAlign='center';lines.forEach((t,i)=>{c.font=`700 ${i?25:33}px Arial`;c.fillText(t,w/2,76+i*37,w-14)})})})}
+export function bottle(x,y,z,s,kind,lab,col,ry=0){const r=.034*s,h=.13*s,m=kind==='amber'?M.amber:kind==='white'?M.white:M.amber,B=new T.Matrix4().makeRotationY(ry).setPosition(x,y,z);put(lathe([[0,0],[r*.94,0],[r,.004],[r,h*.68],[r*.9,h*.78],[r*.45,h*.87],[r*.42,h*.96]],22),m,0,0,0,0,0,0,B);put(cyl(r*.52,h*.17,18),M.cap,0,h*1.02,0,0,0,0,B);
+ const g=new T.CylinderGeometry(r*1.015,r*1.015,h*.4,16,1,true,-.95,1.9);put(g,label(lab,col),0,h*.36,0,0,0,0,B)}
+
+/* the chalkboard on the east wall: chalk(lines) writes the experiment and its equation */
+const board=new T.MeshStandardMaterial({roughness:.85});
+export function chalk(L){const old=board.map;board.map=canvas(1100,450,(c,w,h)=>{c.fillStyle='#2f5a45';c.fillRect(0,0,w,h);for(let i=0;i<40;i++){c.globalAlpha=.05;c.fillStyle='#fff';c.beginPath();c.ellipse(rnd(i)*w,rnd(i+3)*h,120,16,.1,0,7);c.fill()}c.globalAlpha=.92;c.fillStyle='#f3f1e6';let y=90;L.forEach((t,i)=>{let z=i?36:46;for(;;){c.font=`italic ${z}px Georgia`;if(c.measureText(t).width<w-120||z<20)break;z-=2}c.fillText(t,60,y);y+=i?72:85})});board.needsUpdate=true;old&&old.dispose()}
+export function build(scene){
+ const plane=(w,h,m,x,y,z,ry=0,rx=0)=>{const p=new T.Mesh(new T.PlaneGeometry(w,h),m);p.position.set(x,y,z);p.rotation.set(rx,ry,0,'YXZ');p.receiveShadow=true;scene.add(p);return p};
+ plane(8,6,new T.MeshStandardMaterial({map:tiles(),roughness:.32}),0,0,0,0,-Math.PI/2);plane(8,6,new T.MeshStandardMaterial({roughness:.95,map:tile(canvas(256,256,(c,w)=>{c.fillStyle='#f1eee6';c.fillRect(0,0,w,w);for(let i=0;i<700;i++){c.fillStyle='rgba(120,116,105,.16)';c.fillRect(rnd(i)*w,rnd(i+9)*w,2,2)}c.strokeStyle='#c4c0b4';c.lineWidth=5;c.strokeRect(0,0,w,w)}),8/.6,10)}),0,2.9,0,0,Math.PI/2);
+ plane(8,2.9,M.wall,0,1.45,-3);plane(8,2.9,M.wall,0,1.45,3,Math.PI);plane(6,2.9,M.wall,4,1.45,0,-Math.PI/2);
+ /* window wall */
+ const W=[[-1.05],[1.05]];put(box(.12,.95,6),M.wall,-4.05,.475,0);put(box(.12,.5,6),M.wall,-4.05,2.65,0);put(box(.12,1.45,1.1),M.wall,-4.05,1.675,-2.5);put(box(.12,1.45,1.1),M.wall,-4.05,1.675,2.5);put(box(.12,1.45,.22),M.wall,-4.05,1.675,0);
+ const sk=new T.MeshBasicMaterial({map:sky()});for(const[z]of W){plane(2.2,1.7,sk,-4.3,1.65,z,Math.PI/2);for(const a of[-.92,-.31,.31,.92])put(box(.05,1.45,.04),M.white,-4.02,1.675,z+a);for(const y of[.96,1.95,2.39])put(box(.05,.04,1.88),M.white,-4.02,y,z);put(box(.2,.03,1.95),M.white,-3.95,.94,z)}
+ for(let z of[-2.99,2.99])put(box(8,.1,.02),M.skirt,0,.05,z);put(box(.02,.1,6),M.skirt,3.99,.05,0);
+ /* ceiling lamps */
+ for(const x of[-2.4,0,2.4])for(const z of[-1.6,1.1]){put(box(1.24,.03,.34),M.white,x,2.885,z);put(box(1.18,.012,.28),M.lamp,x,2.866,z);for(let i=0;i<13;i++)put(box(.008,.02,.28),M.white,x-.54+i*.09,2.858,z)}
+ for(const x of[-1.2,1.2])for(let i=0;i<2;i++)put(box(.5,.01,.5),M.grey,x,2.893,-.3+i*.05);
+ /* furniture */
+ counter(.8,-2.64,5,0,{back:1});counter(3.63,-.1,4.4,-Math.PI/2,{back:1});counter(.2,.86,2.3,0);counter(.2,.3,2.3,Math.PI);
+ /* reagent rack on the island */
+ for(const y of[1.12,1.36])put(rbox(1.8,.035,.24,.006),M.door,.2,y,.58);for(const x of[-.64,.2,1.04])put(box(.07,.52,.2),M.door,x,1.16,.58);
+ const R=[['NiSO₄·6H₂O'],['CuSO₄·5H₂O'],['FeCl₃·6H₂O'],['CrCl₃·6H₂O'],['NH₄Cl'],['Na₂C₂O₄'],['K₂C₂O₄'],['CoCl₂·6H₂O'],['Urea'],['NaOAc']];
+ for(let i=0;i<10;i++){bottle(-.5+i*.155,1.13,.58+.02*rnd(i),1.15+.2*rnd(i+3),i%3?'amber':'white',[R[i][0]],['#5c1338','#1f6f45','#2a5f8f'][i%3],.4*(rnd(i+9)-.5)+(i%2?Math.PI:0));if(i%2)bottle(-.5+i*.155,1.37,.58,1.05,i%4?'amber':'white',[R[(i+4)%10][0]],'#2a5f8f',.3)}
+ for(const[x,z]of[[-1.35,.95],[1.75,.8],[-.3,-1.35]]){put(cyl(.165,.035,28),M.stool,x,.64,z);put(new T.TorusGeometry(.13,.011,8,28),M.stool,x,.24,z,0,Math.PI/2);for(let k=0;k<4;k++){const a=k*TAU/4+.5,c=Math.cos(a),q=Math.sin(a);put(new T.TubeGeometry(new T.LineCurve3(new T.Vector3(x+.1*c,.63,z+.1*q),new T.Vector3(x+.17*c,0,z+.17*q)),1,.017,8),M.stool)}}
+ /* wall shelves over the long bench */
+ for(const y of[1.62,1.95]){put(rbox(2.6,.025,.24,.006),M.door,1.75,y,-2.86);for(const x of[.6,1.75,2.9])put(box(.02,.12,.2),M.brush,x,y-.07,-2.88)}
+ const N2=['HCl','HNO₃','H₂SO₄','NH₃ (aq)','Ethanol','Acetone','Toluene','Heptane','CHCl₃','HOAc','NaOH','KOH','EDTA','AgNO₃'];for(let i=0;i<14;i++){bottle(.6+i*.178,1.635,-2.86,1.35+.25*rnd(i),i%4===3?'white':'amber',[N2[i]],i%3?'#a13a12':'#2a5f8f',.35*(rnd(i+2)-.5));if(i%3!==1)bottle(.62+i*.178,1.965,-2.86,1.2+.3*rnd(i+5),i%3?'white':'amber',[N2[(i*5)%14]],'#1f6f45',.3*(rnd(i)-.5))}
+ /* sink */
+ put(rbox(.5,.012,.42,.02),M.steel,1.35,.924,-2.62);put(box(.42,.004,.34),M.dark,1.35,.932,-2.62);put(cyl(.013,.26,16),M.chrome,1.35,1.05,-2.87);{const c=new T.CatmullRomCurve3([[1.35,1.17,-2.87],[1.35,1.25,-2.85],[1.35,1.27,-2.77],[1.35,1.22,-2.7],[1.35,1.16,-2.69]].map(p=>new T.Vector3(...p)));put(new T.TubeGeometry(c,20,.011,12),M.chrome)}put(box(.09,.014,.014),M.chrome,1.35,1.08,-2.84);
+ /* gas taps, plant, chalkboard and the row of products that the course makes */
+ for(const x of[-.78,1.18]){put(cyl(.028,.02,18),M.brush,x,.93,.58);put(cyl(.009,.1,10),M.brush,x,.98,.58);for(const q of[-1,1]){put(cyl(.007,.07,10),M.brush,x,1.02,.58+q*.035,0,Math.PI/2);put(box(.03,.018,.01),M.yellow,x,1.038,.58+q*.04)}}
+ put(lathe([[0,0],[.06,0],[.085,.13],[.09,.14],[.075,.14],[0,.12]],26),S('#a4573a',.8),-3.9,.955,0);for(let i=0;i<26;i++){const a=(rnd(i)-.5)*2.7,l=.16+.3*rnd(i+3),d=rnd(i+6)*1.5-.25,c=Math.cos(a),q=Math.sin(a),v=(t,y)=>new T.Vector3(-3.9+c*l*t*.8,1.08+y,q*l*t*1.2),C=new T.CatmullRomCurve3([v(0,0),v(.35,.12+.08*rnd(i+2)),v(.8,.1-d*.12),v(1.1,-.05-d*.2)]);const L=new T.PlaneGeometry(1,1,10,2),P=L.attributes.position;for(let k=0;k<P.count;k++){const t=P.getX(k)+.5,w=P.getY(k)*2*.034*Math.sin(Math.PI*Math.min(1,t*.93+.05)),o=C.getPoint(t);P.setXYZ(k,o.x-q*w,o.y+Math.abs(w)*.4,o.z+c*w)}L.computeVertexNormals();put(L,M.leaf)}
+ put(rbox(2.3,1,.03,.008),M.case,3.985,1.83,-.05,-Math.PI/2);plane(2.2,.9,board,3.965,1.83,-.05,-Math.PI/2);
+ const VI=[['Co(acac)₃','#12301f',.05,0],['[CoCl(NH₃)₅]Cl₂','#b32277',.062,1],['Cu(acac)₂','#2b4c9c',.045,1],['[CoCl₂(en)₂]Cl','#1d6b41',.025,0],['K₃[Fe(ox)₃]','#58b81f',.04,1],['Hg(HDz)₂','#a83c20',.016,0]],vg=new T.MeshPhysicalMaterial({color:'#ffffff',roughness:.05,transparent:true,opacity:.2,clearcoat:1,depthWrite:false});VI.forEach(([t,c,h,k],i)=>{const x=-.34+i*.06,z=.86+.012*rnd(i);put(cyl(.0165,h,20),S(c,.75),x,.924+h/2,z);put(cyl(.0185,.1,22),vg,x,.972,z);put(cyl(k?.0205:.0195,.018,20),k?M.cap:M.porcelain,x,1.03,z);const g=new T.CylinderGeometry(.0189,.0189,.03,14,1,true,-1,2);put(g,LB['v'+t]=new T.MeshStandardMaterial({roughness:.9,map:canvas(256,128,(c,w,h)=>{c.fillStyle='#e9d9a8';c.fillRect(0,0,w,h);c.fillStyle='#1d1b33';c.font='italic 44px Georgia';c.textAlign='center';c.fillText(t,w/2,78,w-20)})}),x,.995,z,.2)});
+ /* fume hood */
+ const hx=-2.72,hz=-2.58,hw=1.7;put(box(hw,.86,.8),M.hood,hx,.43,hz);for(const s of[-1,1]){put(rbox(hw/2-.03,.68,.02,.004),M.door,hx+s*hw/4,.44,hz+.405);put(rbox(.012,.16,.022,.004),M.brush,hx+s*.07,.6,hz+.42);put(box(.07,1.52,.8),M.hood,hx+s*(hw/2-.035),1.64,hz);put(box(.008,1.1,.62),M.white,hx+s*(hw/2-.075),1.44,hz-.05)}
+ put(rbox(hw,.045,.84,.01),M.stone,hx,.89,hz+.01);put(box(hw,1.5,.03),M.white,hx,1.64,hz-.38);for(const y of[1.05,1.5,1.95])put(box(hw-.2,.014,.02),M.dark,hx,y,hz-.36);put(box(hw,.42,.8),M.hood,hx,2.19,hz);put(box(hw,.5,.5),M.hood,hx,2.65,hz-.1);put(rbox(.2,.12,.02,.006),M.dark,hx+hw/2-.13,2.2,hz+.405);put(box(1.1,.02,.1),M.lamp,hx,1.975,hz-.05);
+ put(plate('FUME HOOD 1','#1f6f45').g,plate('FUME HOOD 1','#1f6f45').m,hx-.35,2.2,hz+.404);
+ for(const[i,x]of[[0,-.62],[1,-.7]]){put(cyl(.012,.05,12),M.brush,hx+x,.94,hz-.28);put(rbox(.05,.02,.02,.004),i?M.blue:M.yellow,hx+x,.97,hz-.27)}
+ /* balance table */
+ put(rbox(1.1,.09,.62,.01),M.stone,0,.755,2.64);for(const s of[-1,1])put(box(.14,.71,.5),M.grey,s*.42,.355,2.66);
+ /* side table with protective equipment, coats on hooks */
+ put(rbox(.9,.035,.45,.008),M.white,-1.75,.86,2.74);for(const s of[-1,1])for(const t of[-1,1])put(box(.035,.85,.035),M.brush,-1.75+s*.4,.425,2.74+t*.17);put(rbox(1,.09,.025,.01),M.wood,-1.75,1.78,2.97);for(let i=0;i<5;i++)put(cyl(.008,.07,10),M.chrome,-2.13+i*.19,1.78,2.93,0,Math.PI/2);
+ /* door */
+ put(box(1.06,2.16,.05),M.grey,-3.15,1.08,2.99);put(box(.94,2.08,.05),M.wood,-3.15,1.04,2.975);put(rbox(.13,.02,.03,.006),M.chrome,-2.8,1.03,2.93);put(plate('EXIT','#1f8a4c').g,plate('EXIT','#1f8a4c').m,-3.15,2.32,2.975,Math.PI);
+ /* extinguisher, eyewash, shower */
+ put(cyl(.075,.42,24),M.red,.95,.45,2.88);put(cyl(.03,.07,16),M.black,.95,.69,2.88);put(rbox(.12,.02,.03,.005),M.black,.95,.74,2.86);
+ put(cyl(.02,2,14),M.yellow,1.45,1.4,2.92);put(cyl(.02,.5,14),M.yellow,1.45,2.35,2.68,0,Math.PI/2);put(lathe([[0,.06],[.02,.06],[.13,0],[.125,-.01],[0,-.01]],28),M.yellow,1.45,2.27,2.44);put(lathe([[0,0],[.06,0],[.13,.06],[.135,.06],[.065,-.008],[0,-.008]],28),M.steel,1.45,.95,2.78);put(plate('EYEWASH AND SHOWER','#1f8a4c').g,plate('EYEWASH AND SHOWER','#1f8a4c').m,1.45,1.6,2.975,Math.PI);
+ /* glass cabinet for glassware */
+ put(box(1.1,1.95,.02),M.white,2.6,.975,2.97);for(const s of[-1,1])put(box(.025,1.95,.36),M.white,2.6+s*.54,.975,2.8);for(let k=0;k<5;k++)put(box(1.06,.02,.35),M.white,2.6,.1+k*.46,2.8);
+ /* pictures */
+ plane(1.55,.88,new T.MeshStandardMaterial({map:poster(),roughness:.7}),-.68,1.92,-2.985);plane(.62,.87,new T.MeshStandardMaterial({map:rules(),roughness:.7}),-.62,1.72,2.985,Math.PI);
+ /* waste bottles under the island end */
+ for(let i=0;i<3;i++)bottle(-1.3,0,-.02+i*.28,2.6,'white',[['Cobalt','waste'],['Solvent','waste'],['Acid','waste']][i],'#a13a12',-Math.PI/2);
+}
+function plate(t,col){return LB['p'+t]=LB['p'+t]||{g:new T.PlaneGeometry(Math.min(.62,.05*t.length+.06),.11),m:new T.MeshStandardMaterial({roughness:.6,map:canvas(512,96,(c,w,h)=>{c.fillStyle=col;c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font='700 50px Arial';c.textAlign='center';c.fillText(t,w/2,66,w-24)})})}}
+/* small bright room used only for reflections */
+export function envScene(){const s=new T.Scene(),b=(w,h,d,c,x,y,z,k=1)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(k),side:T.DoubleSide}));m.position.set(x,y,z);s.add(m)};b(9,4,7,'#b3ac9e',0,.6,0,.62);b(9,.1,7,'#6d7371',0,-1.35,0,.6);b(9,.8,.5,'#6b4530',0,-1,-3.1);b(.5,.8,6,'#6b4530',4.1,-1,0);for(const x of[-2.4,0,2.4])for(const z of[-1.6,1.1])b(1.2,.05,.32,'#ffffff',x,1.5,z,13);for(const z of[-1.05,1.05])b(.05,1.4,1.8,'#dcebff',-4,.4,z,6);b(1.7,1.4,.1,'#c7cccb',-2.7,.3,-2.9,.8);return s}

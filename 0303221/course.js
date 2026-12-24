@@ -1,0 +1,1 @@
+self.COURSE={code:'0303221',title:'Inorganic Chemistry',by:'Prof. Dr. Murad A. AlDamen',chapters:[[1,'Basic concepts: atoms'],[2,'Basic concepts: molecules'],[5,'Bonding in polyatomic molecules'],[6,'Structures and energetics of metallic and ionic solids'],[7,'Acids, bases and ions in aqueous solution']]};
