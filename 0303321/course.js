@@ -1,1 +1,1 @@
-self.COURSE={code:'0303321',title:'Inorganic Chemistry',by:'Prof. Dr. Murad A. AlDamen',chapters:[[3,'Introduction to molecular symmetry'],[19,'d-Block chemistry: general considerations'],[201,'Bonding and ligand field theory','20 Part 1'],[202,'Spectra and magnetism','20 Part 2']]};
+self.COURSE={code:'0303321',title:'Inorganic Chemistry II',by:'Prof. Dr. Murad A. AlDamen',chapters:[[3,'Introduction to molecular symmetry'],[19,'d-Block chemistry: general considerations'],[201,'Bonding and ligand field theory','20 Part 1'],[202,'Spectra and magnetism','20 Part 2']]};

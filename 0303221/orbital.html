@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Orbital Studio</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<style>
+/* Layout concept: a lecture-board workspace. A wide diagram stage on the left (AOs flank the MOs, dashed blue
+   connectors as in the course slides), a narrow column of controls, readouts and symmetry notes on the right. */
+:root{
+  --bg:#f4f5fa; --card:#ffffff; --ink:#171a2b; --muted:#5b607d; --line:#d8dbea; --soft:#eceef8;
+  --accent:#5a33c8; --accent-ink:#ffffff; --dash:#2a45e8; --pos:#3f7de0; --neg:#ec5c87;
+  --hl:#ffe45c; --hl-ink:#3a3000; --red:#cf2e2d; --blue:#2a45e8; --good:#117a63; --warn:#9a5b00; --warn-bg:#fff2d6;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; --disp:'Space Grotesk','Inter',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11121b; --card:#1a1c2a; --ink:#eceefb; --muted:#9aa0c4; --line:#33364d; --soft:#242639;
+  --accent:#a68dff; --accent-ink:#17132b; --dash:#7f93ff; --pos:#5b97f2; --neg:#f2799d;
+  --hl:#f3d84a; --hl-ink:#2b2400; --red:#ff7f7c; --blue:#8ea3ff; --good:#4fd1ae; --warn:#f0b650; --warn-bg:#3a2d12; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11121b; --card:#1a1c2a; --ink:#eceefb; --muted:#9aa0c4; --line:#33364d; --soft:#242639;
+  --accent:#a68dff; --accent-ink:#17132b; --dash:#7f93ff; --pos:#5b97f2; --neg:#f2799d;
+  --hl:#f3d84a; --hl-ink:#2b2400; --red:#ff7f7c; --blue:#8ea3ff; --good:#4fd1ae; --warn:#f0b650; --warn-bg:#3a2d12; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;
+  padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1360px;margin:0 auto}
+header.top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;justify-content:space-between;border-bottom:3px solid var(--accent);padding-bottom:12px;margin-bottom:18px}
+h1{font-family:var(--disp);font-size:30px;line-height:1.1;margin:0;letter-spacing:-.01em}
+.brand p{margin:4px 0 0;color:var(--muted);max-width:60ch}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{font:600 14px var(--sans);padding:9px 16px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--dash);outline-offset:2px}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+@media (max-width:1150px){.work{grid-template-columns:minmax(0,1fr)}.work .side{display:contents}#p-di .side>:first-child,#p-poly .side>:first-child{order:-1}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+h2{font-family:var(--disp);font-size:20px;margin:0;line-height:1.2}
+h3{font:700 11.5px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.stage-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.scroll{overflow-x:auto;margin-inline:-4px}
+.scroll svg{display:block;min-width:760px;width:100%;height:auto}
+svg{fill:var(--ink)}
+svg text{font-family:var(--sans)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;border-top:1px solid var(--line);margin-top:10px;padding-top:12px}
+.toolbar label{font-weight:600;font-size:13px}
+input[type=range]{accent-color:var(--accent);width:220px;max-width:100%}
+.btn{font:600 13px var(--sans);padding:8px 13px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:600 12px var(--sans);padding:6px 10px;border:0;background:var(--card);color:var(--muted);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--soft);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+select{font:500 14px var(--sans);padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.field{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:600 13px var(--sans);padding:5px 9px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.sep{width:1px;background:var(--line);margin:2px 2px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}
+.kv dt{color:var(--muted);font-size:12.5px}
+.kv dd{margin:0;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.para{color:#e53935}.dia{color:var(--blue)}.para,.dia{font-style:italic}
+.para{color:var(--red)}
+.tag{display:inline-block;font:700 11px var(--sans);letter-spacing:.04em;padding:2px 8px;border-radius:999px;text-transform:uppercase}
+.tag.b{background:#d8e8ff;color:#12408a}.tag.a{background:#ffdbe6;color:#8c1d44}.tag.n{background:#e5e7ef;color:#444a66}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tag.b{background:#1d3560;color:#b9d3ff}:root:not([data-theme="light"]) .tag.a{background:#5a2236;color:#ffc5d8}:root:not([data-theme="light"]) .tag.n{background:#33364d;color:#c3c8e3}}
+:root[data-theme="dark"] .tag.b{background:#1d3560;color:#b9d3ff}:root[data-theme="dark"] .tag.a{background:#5a2236;color:#ffc5d8}:root[data-theme="dark"] .tag.n{background:#33364d;color:#c3c8e3}
+.hlbadge{background:var(--hl);color:var(--hl-ink);font-weight:700;padding:0 6px;border-radius:3px}
+.note{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:8px 10px;font-size:13px}
+.hint{color:var(--muted);font-size:13px;margin:0}
+.bar{height:7px;border-radius:4px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--dash)}
+.comp{display:grid;grid-template-columns:76px 1fr 38px;gap:4px 8px;align-items:center;font-size:12.5px}
+.comp span.p{text-align:right;font-family:var(--mono)}
+.big{display:block;margin:2px auto 6px;max-width:100%}
+.mono{font-family:var(--mono)}
+details.key summary{cursor:pointer;font-weight:700;font-family:var(--disp);font-size:16px}
+details.key table{border-collapse:collapse;width:100%;margin-top:10px;font-size:13px}
+details.key td,details.key th{border-top:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+details.key th{width:150px;font-weight:700;white-space:nowrap}
+.keywrap{margin-top:18px}
+/* diagram parts */
+.lv{stroke:var(--ink);stroke-width:2.6;stroke-linecap:round}
+.cn{stroke:var(--dash);fill:none;stroke-dasharray:5 4;transition:opacity .2s}
+.sel .cn:not(.on){opacity:.1}
+.mog{cursor:pointer}
+.mog:hover .hit{fill:var(--soft)}
+.mog.on .hit{fill:var(--soft);stroke:var(--accent);stroke-width:1.5}
+.hit{fill:transparent;stroke:transparent;rx:8}
+.halo{paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+.axis{stroke:var(--muted);stroke-width:1.5;fill:none}
+.e{stroke:var(--ink);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.play .e{animation:drop .45s ease-out both;animation-delay:calc(var(--i) * 110ms);transform-box:fill-box}
+@keyframes drop{from{opacity:0;transform:translateY(-34px)}to{opacity:1;transform:none}}
+.grow{stroke-dasharray:5 4;animation:none}
+.draw .cn{animation:draw .7s ease-out both}
+@keyframes draw{from{stroke-dasharray:0 600;opacity:.2}to{stroke-dasharray:5 4;opacity:1}}
+.pickable{cursor:pointer}
+.pickable:hover .hit{fill:var(--soft)}
+.pickable.picked .hit{fill:var(--soft);stroke:var(--accent);stroke-width:1.5}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.step{font:600 12.5px var(--sans);padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
+.step[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.msg{min-height:44px;margin-top:10px;border-radius:8px;padding:9px 12px;background:var(--soft);font-size:13.5px}
+.msg.ok{background:#dff5ea;color:#0b5a46}.msg.no{background:var(--warn-bg);color:var(--warn)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .msg.ok{background:#12372d;color:#9be8cf}}
+:root[data-theme="dark"] .msg.ok{background:#12372d;color:#9be8cf}
+/* overlap lab */
+.labtop{display:grid;grid-template-columns:minmax(0,1fr) 150px minmax(0,1fr);gap:8px;align-items:stretch}
+.aoCol{display:flex;flex-direction:column;gap:8px}
+.aoBtn{display:flex;align-items:center;gap:10px;padding:6px 10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;cursor:grab;font:600 14px var(--sans);touch-action:none;user-select:none}
+.aoBtn[aria-pressed="true"]{border-color:var(--accent);background:var(--soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.aoBtn svg{flex:none}
+.labmid{position:relative}
+.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+@media (max-width:700px){.scroll svg{min-width:660px}.panels{grid-template-columns:minmax(0,1fr)}.labtop{grid-template-columns:minmax(0,1fr) 70px minmax(0,1fr)}}
+.panel{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);min-width:0}
+.panel svg{width:100%;height:auto;display:block}
+.panel h4{margin:0 0 4px;font:700 13px var(--sans)}
+.cap{font-size:12.5px;color:var(--muted);margin:4px 0 0}
+.verdict{margin-top:14px;border-radius:10px;padding:12px 14px;font-size:14px}
+.verdict.ok{background:#dff5ea;color:#0b5a46}.verdict.no{background:var(--warn-bg);color:var(--warn)}.verdict.idle{background:var(--soft);color:var(--muted)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .verdict.ok{background:#12372d;color:#9be8cf}}
+:root[data-theme="dark"] .verdict.ok{background:#12372d;color:#9be8cf}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+<div class="wrap">
+<header class="top">
+  <div class="brand"><h1>Orbital Studio</h1>
+  <p>Build molecular orbital diagrams by combining atoms or fragments. Every level carries its σ/π name and its Mulliken symmetry symbol.</p></div>
+  <nav class="tabs" role="tablist" aria-label="Workspace">
+    <button class="tab" role="tab" id="t-di" aria-selected="true">Diatomic builder</button>
+    <button class="tab" role="tab" id="t-lab" aria-selected="false">Overlap lab</button>
+    <button class="tab" role="tab" id="t-poly" aria-selected="false">Polyatomics &amp; SALCs</button>
+  </nav>
+</header>
+
+<section id="p-di" class="work" aria-label="Diatomic builder">
+  <div class="card">
+    <div class="stage-head"><h2 id="diTitle"></h2>
+      <div class="row"><span class="hint">Labels</span><div class="seg" id="diLab"><button data-v="text" aria-pressed="false">σ / π</button><button data-v="mull" aria-pressed="false">Mulliken</button><button data-v="both" aria-pressed="true">Both</button></div></div></div>
+    <div class="scroll"><svg id="diSvg" viewBox="0 0 940 660" role="img" aria-label="Molecular orbital diagram"></svg></div>
+    <div class="toolbar">
+      <label for="diT">Bring the atoms together</label>
+      <input type="range" id="diT" min="0" max="1" step="0.01" value="1">
+      <span class="mono" id="diR"></span>
+      <button class="btn pri" id="diFill">Fill electrons</button>
+      <button class="btn" id="diSnap">Equilibrium</button>
+    </div>
+  </div>
+  <aside class="side">
+    <div class="card">
+      <h3>Choose atoms</h3>
+      <div class="row" style="margin-bottom:10px">
+        <label class="field">Atom A<select id="diA"></select></label>
+        <label class="field">Atom B<select id="diB"></select></label>
+        <label class="field">Charge<select id="diQ"><option value="-2">2−</option><option value="-1">1−</option><option value="0" selected>0</option><option value="1">1+</option><option value="2">2+</option></select></label>
+      </div>
+      <div class="chips" id="diChips"></div>
+    </div>
+    <div class="card"><h3>Result</h3><dl class="kv" id="diSum"></dl><p class="hint" id="diWhy" style="margin-top:10px"></p></div>
+    <div class="card" id="diDet"></div>
+  </aside>
+</section>
+
+<section id="p-lab" class="work" hidden aria-label="Overlap lab">
+  <div class="card">
+    <div class="stage-head"><h2>Overlap lab</h2><span class="hint">Drag an orbital on atom A onto one on atom B, or click one on each side.</span></div>
+    <div class="labtop">
+      <div><h3>Atom A</h3><div class="aoCol" id="aoA"></div></div>
+      <div class="labmid"><svg id="linkSvg" width="100%" height="100%" style="position:absolute;inset:0;overflow:visible"></svg></div>
+      <div><h3>Atom B</h3><div class="aoCol" id="aoB"></div></div>
+    </div>
+    <div class="panels" id="labPanels"></div>
+    <div class="verdict idle" id="labVerdict">Pick one orbital on each atom to see whether they can combine.</div>
+    <div class="toolbar"><label for="labR">Separation</label><input type="range" id="labR" min="1" max="8" step="0.1" value="3.2"><span class="mono" id="labRv"></span></div>
+  </div>
+  <aside class="side">
+    <div class="card"><h3>Symmetry test</h3><p class="hint" id="labRules">Two orbitals combine only when they have the same symmetry about the bond axis and a non-zero overlap integral S. Equal amounts of constructive and destructive overlap cancel to S = 0.</p></div>
+    <div class="card"><h3>Overlap versus distance</h3><svg id="labCurve" viewBox="0 0 300 150" width="100%" role="img" aria-label="Overlap curves"></svg><p class="cap">Illustrative STO-style curves (ζ = 1, distance in bohr). Exact for 1s–1s; shape only for the others. The real p<sub>z</sub>–p<sub>z</sub> overlap passes through a maximum and falls again when the atoms come very close.</p></div>
+  </aside>
+</section>
+
+<section id="p-poly" class="work" hidden aria-label="Polyatomic molecules">
+  <div class="card">
+    <div class="stage-head"><h2 id="pTitle"></h2>
+      <div class="row"><span class="hint">Labels</span><div class="seg" id="pLab"><button data-v="text" aria-pressed="false">Name</button><button data-v="mull" aria-pressed="false">Mulliken</button><button data-v="both" aria-pressed="true">Both</button></div></div></div>
+    <div class="scroll"><svg id="pSvg" viewBox="0 0 980 700" role="img" aria-label="Polyatomic molecular orbital diagram"></svg></div>
+    <div class="msg" id="pMsg">Click an orbital on the left, then one on the right, to test whether they can combine.</div>
+    <div class="toolbar">
+      <label>Build it</label>
+      <div class="steps" id="pSteps"></div>
+      <button class="btn pri" id="pPlay">Play build</button>
+    </div>
+  </div>
+  <aside class="side">
+    <div class="card"><h3>Choose a molecule</h3><div class="chips" id="pChips"></div></div>
+    <div class="card"><h3>Result</h3><dl class="kv" id="pSum"></dl><p class="hint" id="pNote" style="margin-top:10px"></p></div>
+    <div class="card" id="pDet"></div>
+  </aside>
+</section>
+
+<details class="key card keywrap"><summary>Mulliken symbol key</summary>
+<table>
+<tr><th>σ, π, δ</th><td>Linear molecules: orbitals with 0, 1, 2 nodal planes containing the bond axis (angular momentum 0, 1, 2 about the axis).</td></tr>
+<tr><th>g and u</th><td><i>Gerade</i>: sign unchanged by inversion through the centre. <i>Ungerade</i>: sign flips. Only used when the molecule has a centre of inversion, as in D<sub>∞h</sub>, D<sub>4h</sub> and O<sub>h</sub>.</td></tr>
+<tr><th>+ or − superscript</th><td>Σ orbitals: symmetric (+) or antisymmetric (−) on reflection through a plane that contains the axis. Every σ orbital here is +.</td></tr>
+<tr><th>a, b</th><td>Non-degenerate. <b>a</b> is symmetric to the principal rotation C<sub>n</sub>; <b>b</b> changes sign.</td></tr>
+<tr><th>e, t</th><td>Doubly (e) and triply (t) degenerate sets. Not related to the letter <i>e</i> for electron.</td></tr>
+<tr><th>Subscripts 1, 2</th><td>Symmetric (1) or antisymmetric (2) to a C<sub>2</sub> axis perpendicular to the principal axis, or to a mirror plane σ<sub>v</sub> when no such axis exists.</td></tr>
+<tr><th>′ and ″</th><td>Symmetric (′) or antisymmetric (″) to the horizontal mirror plane σ<sub>h</sub>, as in a<sub>1</sub>′ or a<sub>2</sub>″ in D<sub>3h</sub>.</td></tr>
+<tr><th>* (star)</th><td>Antibonding. A bonding MO has no extra node between the nuclei; an antibonding MO has one more.</td></tr>
+<tr><th>Capital vs lower case</th><td>Lower case (σ<sub>g</sub>, a<sub>1</sub>) labels a single orbital. Capitals (Σ<sub>g</sub><sup>+</sup>, A<sub>1</sub>) label the symmetry of a whole electronic state or an irreducible representation.</td></tr>
+<tr><th>SALC</th><td>Symmetry-adapted linear combination: a group orbital built from equivalent ligand orbitals, labelled by the irreducible representation it spans.</td></tr>
+</table></details>
+</div>
+
+<script>
+// ---- numerical MO engine (shared by page and tests) ----
+const ATOMS = {
+  H:{Z:1,ve:1,s:-13.61,n:1}, He:{Z:2,ve:2,s:-24.59,n:1},
+  Li:{Z:3,ve:1,s:-5.39,p:-3.54,n:2}, Be:{Z:4,ve:2,s:-9.32,p:-5.96,n:2},
+  B:{Z:5,ve:3,s:-14.05,p:-8.30,n:2}, C:{Z:6,ve:4,s:-19.43,p:-10.66,n:2},
+  N:{Z:7,ve:5,s:-25.56,p:-13.18,n:2}, O:{Z:8,ve:6,s:-32.38,p:-15.85,n:2},
+  F:{Z:9,ve:7,s:-40.17,p:-18.65,n:2}, Ne:{Z:10,ve:8,s:-48.47,p:-21.59,n:2},
+  Cl:{Z:17,ve:7,s:-25.23,p:-13.67,n:3}
+};
+let PAR = {ss:4.0, sp:6.5, pp:7.0, pi:5.0};
+let MIXW = 1, KAP = 1; // s-p mixing weight for the current pair (set in solve)
+function basisOf(sym, side){
+  const a = ATOMS[sym], out=[{k:'s',e:a.s,side,sym}];
+  if(a.p!==undefined){ out.push({k:'pz',e:a.p,side,sym},{k:'px',e:a.p,side,sym},{k:'py',e:a.p,side,sym}); }
+  return out;
+}
+function jacobi(M){ // symmetric eigen, returns {vals, vecs(cols)}
+  const n=M.length, A=M.map(r=>r.slice()), V=Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>i===j?1:0));
+  for(let sweep=0;sweep<100;sweep++){
+    let off=0; for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)off+=A[i][j]*A[i][j];
+    if(off<1e-18)break;
+    for(let p=0;p<n;p++)for(let q=p+1;q<n;q++){
+      if(Math.abs(A[p][q])<1e-14)continue;
+      const th=(A[q][q]-A[p][p])/(2*A[p][q]);
+      const t=Math.sign(th||1)/(Math.abs(th)+Math.sqrt(th*th+1));
+      const c=1/Math.sqrt(t*t+1), s=t*c;
+      for(let k=0;k<n;k++){const akp=A[k][p],akq=A[k][q];A[k][p]=c*akp-s*akq;A[k][q]=s*akp+c*akq;}
+      for(let k=0;k<n;k++){const apk=A[p][k],aqk=A[q][k];A[p][k]=c*apk-s*aqk;A[q][k]=s*apk+c*aqk;}
+      for(let k=0;k<n;k++){const vkp=V[k][p],vkq=V[k][q];V[k][p]=c*vkp-s*vkq;V[k][q]=s*vkp+c*vkq;}
+    }
+  }
+  const vals=A.map((r,i)=>r[i]);
+  const idx=vals.map((_,i)=>i).sort((a,b)=>vals[a]-vals[b]);
+  return {vals:idx.map(i=>vals[i]), vecs:idx.map(i=>V.map(r=>r[i]))};
+}
+function coup(a,b,lam){
+  if(a.side===b.side) return 0;
+  const k=[a.k,b.k].sort().join('');
+  const dE=a.e-b.e, damp=KAP/(1+(dE/10)*(dE/10)); // distant-in-energy AOs interact weakly
+  if(a.k==='s'&&b.k==='s') return -PAR.ss*lam*damp;
+  if(k==='pzs'){ const both=ATOMS[a.sym].p!==undefined&&ATOMS[b.sym].p!==undefined; return both? -PAR.sp*lam*MIXW*KAP : -PAR.sp*lam*damp; }
+  if(a.k==='pz'&&b.k==='pz') return -PAR.pp*lam*damp;
+  if(a.k===b.k&&(a.k==='px'||a.k==='py')) return -PAR.pi*lam*damp;
+  return 0;
+}
+function mixWeight(symA,symB){
+  const A=ATOMS[symA],B=ATOMS[symB]; if(A.p===undefined||B.p===undefined) return 1;
+  const gp=a=>a.n>2?99:a.p-a.s, g=Math.min(gp(A),gp(B)); // smaller 2s-2p gap controls s-p mixing
+  const t=Math.min(1,Math.max(0,(15.5-g)/2)); return t*t*(3-2*t);
+}
+function solve(symA,symB,lam=1){
+  MIXW=mixWeight(symA,symB);
+  { const A=ATOMS[symA],B=ATOMS[symB]; const ep=(Math.abs(A.p!==undefined?A.p:A.s)+Math.abs(B.p!==undefined?B.p:B.s))/2;
+    KAP=Math.min(1,Math.max(0.5,ep/12)); }
+  const bas=[...basisOf(symA,0),...basisOf(symB,1)];
+  const blocks={sigma:bas.filter(b=>b.k==='s'||b.k==='pz'),px:bas.filter(b=>b.k==='px'),py:bas.filter(b=>b.k==='py')};
+  const mos=[];
+  for(const [name,list] of Object.entries(blocks)){
+    if(!list.length)continue;
+    const n=list.length, M=Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>i===j?list[i].e:coup(list[i],list[j],lam)));
+    const r=jacobi(M);
+    r.vals.forEach((E,m)=>{
+      const c=r.vecs[m]; let cross=0, same=0;
+      for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+        const t=2*c[i]*c[j]*M[i][j]; cross+=t;
+        const sp=(list[i].k==='s'&&list[j].k==='pz')||(list[i].k==='pz'&&list[j].k==='s');
+        const mixing=sp&&ATOMS[list[i].sym].p!==undefined&&ATOMS[list[j].sym].p!==undefined;
+        if(!mixing) same+=t;
+      }
+      const wA=list.reduce((t,b,i)=>t+(b.side===0?c[i]*c[i]:0),0);
+      mos.push({block:name,E,c:list.map((b,i)=>({ao:b,v:c[i]})),cross,same,wA});
+    });
+  }
+  // textbook parentage: both atoms have p -> b,a,b,a (sigma) / b,a (pi); H-like partner -> lowest b, highest a, rest n
+  const Ap=ATOMS[symA].p!==undefined, Bp=ATOMS[symB].p!==undefined;
+  for(const name of ['sigma','px','py']){
+    const L=mos.filter(m=>m.block===name).sort((x,y)=>x.E-y.E); if(!L.length)continue;
+    if(name==='sigma'){
+      if(Ap===Bp){ L.forEach((m,i)=>m.kind=(i%2===0?'b':'a')); }
+      else { let lo=0,hi=0; L.forEach((m,i)=>{ if(m.same<L[lo].same)lo=i; if(m.same>L[hi].same)hi=i; }); L.forEach((m,i)=>m.kind=i===lo?'b':i===hi?'a':'n'); }
+    } else { L.forEach((m,i)=>m.kind=(Ap&&Bp)?(i===0?'b':'a'):'n'); }
+  }
+  return mos;
+}
+
+
+
+/* ================= shared helpers ================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const SUBS={'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄'};
+// markup: "σ*_{2s}" "σ_g^+" "a_1^{′}" -> html / svg tspans
+function tok(str){const out=[];const re=/([_^])(\{[^}]*\}|.)|([^_^]+)/g;let m;while((m=re.exec(str))){if(m[3])out.push({t:m[3],o:0});else out.push({t:m[2].replace(/^\{|\}$/g,''),o:m[1]==='_'?1:-1});}return out;}
+function htm(str){return tok(str).map(x=>x.o===0?x.t:x.o>0?`<sub>${x.t}</sub>`:`<sup>${x.t}</sup>`).join('');}
+function svgt(str,fs){let cur=0,out='';for(const x of tok(str)){const off=x.o===0?0:x.o>0?fs*.26:-fs*.36;const dy=off-cur;cur=off;out+=`<tspan${dy?` dy="${dy.toFixed(1)}"`:''}${x.o?` font-size="${(fs*.72).toFixed(1)}"`:''}>${x.t}</tspan>`;}if(cur)out+=`<tspan dy="${(-cur).toFixed(1)}"></tspan>`;return out;}
+function spread(h,gap,lo,hi){const n=h.length;if(!n)return[];const t=h.map((v,i)=>v-i*gap);const bl=[];
+  t.forEach(v=>{bl.push({s:v,c:1});while(bl.length>1){const b=bl[bl.length-1],a=bl[bl.length-2];if(a.s/a.c>b.s/b.c){a.s+=b.s;a.c+=b.c;bl.pop();}else break;}});
+  const z=[];bl.forEach(b=>{for(let k=0;k<b.c;k++)z.push(b.s/b.c);});let r=z.map((v,i)=>v+i*gap);
+  if(r[0]<lo){const d=lo-r[0];r=r.map(v=>v+d);} if(r[n-1]>hi){const sh=Math.min(r[n-1]-hi,r[0]-lo);r=r.map(v=>v-sh);} return r;}
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+/* orbital lobes. coordinates: x right, y up. t: s | p (a = direction of its + lobe, degrees) | o (p perpendicular to the page) */
+function lobeSVG(l){
+  const col=g=>g>0?'var(--pos)':'var(--neg)', st='stroke="var(--ink)" stroke-opacity=".55" stroke-width=".6"';
+  const X=l.x,Y=-l.y,r=Math.max(1.2,l.r);
+  if(l.t==='s') return `<circle cx="${X}" cy="${Y}" r="${r}" fill="${col(l.sg)}" fill-opacity=".72" ${st}/>`;
+  if(l.t==='o') return `<circle cx="${X-r*.22}" cy="${Y-r*.22}" r="${r*.78}" fill="${col(-l.sg)}" fill-opacity=".55" ${st}/><circle cx="${X}" cy="${Y}" r="${r*.82}" fill="${col(l.sg)}" fill-opacity=".78" ${st}/><circle cx="${X}" cy="${Y}" r="${Math.max(.6,r*.1)}" fill="var(--card)"/>`;
+  const a=l.a*Math.PI/180,d=r*.92,dx=Math.cos(a)*d,dy=-Math.sin(a)*d,rot=-l.a;
+  const lob=(sx,sg)=>`<ellipse cx="${X+sx*dx}" cy="${Y+sx*dy}" rx="${r*.95}" ry="${r*.58}" transform="rotate(${rot} ${X+sx*dx} ${Y+sx*dy})" fill="${col(sg)}" fill-opacity=".72" ${st}/>`;
+  return lob(-1,-l.sg)+lob(1,l.sg);
+}
+const lobesSVG=ls=>ls.map(lobeSVG).join('');
+const thumb=(ls,x,y,w,h,vb)=>`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${vb||'-30 -16 60 32'}" overflow="visible">${lobesSVG(ls)}</svg>`;
+
+/* ================= diatomic builder ================= */
+const ORDER=['H','He','Li','Be','B','C','N','O','F','Ne','Cl'];
+const PRESETS=[['H','H',0],['He','He',0],['Li','Li',0],['Be','Be',0],['B','B',0],['C','C',0],['N','N',0],['O','O',0],['F','F',0],['Ne','Ne',0],null,
+  ['H','F',0],['H','Cl',0],['Li','H',0],['C','O',0],['N','O',0],null,['H','H',1],['N','N',1],['O','O',1],['O','O',-1],['N','O',1],['C','N',-1]];
+const BL={H2:74,Li2:267,Be2:246,B2:159,C2:124,N2:110,O2:121,F2:141,Ne2:310,HF:92,HCl:127,CO:113,NO:115,LiH:160,'H2+':106,'N2+':112,'O2+':112,'O2-':134,'NO+':106,'CN-':116};
+const formula=(A,B,q)=>{const body=A===B?`${A}<sub>2</sub>`:(A==='H'&&B!=='H'?`${A}${B}`:`${A}${B}`);const c=q===0?'':`<sup>${Math.abs(q)>1?Math.abs(q):''}${q>0?'+':'−'}</sup>`;return body+c;};
+const key=(A,B,q)=>`${A}${A===B?'2':B}${q>0?(q>1?q:'')+'+':q<0?(q<-1?-q:'')+'-':''}`;
+const S={tab:'di',di:{A:'N',B:'N',q:0,t:1,label:'both',sel:null,m:null},
+  lab:{a:null,b:null,R:3.2},poly:{id:'h2o',stage:3,sel:null,pick:null,label:'both',hl:null}};
+
+function diModel(){
+  const {A,B,q,t}=S.di;const lam=t;
+  const hom=A===B, aP=ATOMS[A].p!==undefined, bP=ATOMS[B].p!==undefined;
+  const mos=solve(A,B,lam).map(m=>({...m}));
+  const bo={sigma:0,px:1,py:2};
+  const sorted=mos.slice().sort((a,b)=>a.E-b.E||bo[a.block]-bo[b.block]);
+  const groups=[];
+  for(const m of sorted){const g=groups[groups.length-1];
+    if(g&&Math.abs(m.E-g.E)<0.12){g.mos.push(m);g.E=g.mos.reduce((s,x)=>s+x.E,0)/g.mos.length;}else groups.push({E:m.E,mos:[m]});}
+  const ne=Math.max(0,Math.min(ATOMS[A].ve+ATOMS[B].ve-q,mos.length*2));let left=ne;
+  groups.forEach(g=>{const cap=g.mos.length*2,n=Math.min(left,cap);left-=n;g.n=n;const k=g.mos.length;g.mos.forEach((mo,i)=>{mo.occ=(i<n?1:0)+(i<n-k?1:0);});});
+  // names
+  const sigIdx=sorted.filter(m=>m.block==='sigma');
+  const cnt={};let piCount=0;const sg=sorted.filter(m=>m.block==='sigma'),pxs=sorted.filter(m=>m.block==='px');
+  const nAO=ATOMS[A].n,nB=ATOMS[B].n;
+  for(const m of sorted){
+    if(m.block==='py'){const px=pxs.find(x=>Math.abs(x.E-m.E)<1e-6)||pxs[0];if(px){m.tx=px.tx;m.mu=px.mu;m.term=px.term;m.par=px.par;}continue;}
+    const star=m.kind==='a'?'*':'';
+    if(m.block==='sigma'){
+      const idx=sg.indexOf(m);
+      if(hom){
+        const dom=m.c.filter(c=>c.ao.side===0).reduce((b,c)=>Math.abs(c.v)>Math.abs(b.v)?c:b);
+        const pr=m.c.find(c=>c.ao.side===1&&c.ao.k===dom.ao.k);const par=(dom.v*pr.v>0)?'g':'u';m.par=par;
+        const lab=aP?(idx<2?`${nAO}s`:`${nAO}p`):'1s';
+        m.tx=`σ${star}_{${lab}}`;const key2='σ'+par;cnt[key2]=(cnt[key2]||0)+1;m.mu=`${cnt[key2]}σ_${par}`;m.term=`Σ_${par}^+`;
+      }else{const k=idx+1;m.tx=`${k}σ${star}`;cnt.s=(cnt.s||0)+1;m.mu=`${k}σ`;m.term='Σ^+';m.par='';}
+    }else{
+      if(hom){const dom=m.c.filter(c=>c.ao.side===0).reduce((b,c)=>Math.abs(c.v)>Math.abs(b.v)?c:b);const pr=m.c.find(c=>c.ao.side===1);const par=(dom.v*pr.v>0)?'u':'g';m.par=par;
+        m.tx=`π${star}_{${nAO}p}`;const key2='π'+par;cnt[key2]=(cnt[key2]||0)+1;m.mu=`${cnt[key2]}π_${par}`;m.term=`Π_${par}`;}
+      else{piCount++;m.tx=`${piCount}π${star}`;m.mu=`${piCount}π`;m.term='Π';m.par='';}
+    }
+  }
+  let nb=0,na=0,unp=0;mos.forEach(m=>{if(m.kind==='b')nb+=m.occ;if(m.kind==='a')na+=m.occ;if(m.occ===1)unp++;});
+  let homo=-1;groups.forEach((g,i)=>{if(g.n>0)homo=i;});
+  const lumo=homo+1<groups.length?homo+1:-1;
+  return {A,B,q,t,lam,hom,aP,bP,mos,sorted,groups,ne,nb,na,unp,homo,lumo};
+}
+
+function arrow(x,y,up,i){const y1=y+8,y2=y-8;const d=up?`M${x} ${y1}V${y2}M${x-3.6} ${y2+4.5}L${x} ${y2}L${x+3.6} ${y2+4.5}`:`M${x} ${y2}V${y1}M${x-3.6} ${y1-4.5}L${x} ${y1}L${x+3.6} ${y1-4.5}`;return `<path class="e" style="--i:${i}" d="${d}"/>`;}
+function aoOcc(sym){const a=ATOMS[sym];const s=Math.min(2,a.ve),p=a.ve-s;const pc=[0,0,0];let k=0;for(let i=0;i<p;i++){pc[k%3]++;k++;}return {s,pc};}
+const fmtE=e=>(e<0?'−':'+')+Math.abs(e).toFixed(2)+' eV';
+
+function moLobes(m){
+  const sx=side=>side===0?-12:12,ls=[];
+  m.c.forEach(({ao,v})=>{if(Math.abs(v)<0.07)return;const r=3+10*Math.abs(v),sg=v>0?1:-1,x=sx(ao.side);
+    if(ao.k==='s')ls.push({t:'s',x,y:0,r,sg});
+    else if(ao.k==='pz')ls.push({t:'p',x,y:0,a:ao.side===0?0:180,r:r*.95,sg});
+    else if(ao.k==='px')ls.push({t:'p',x,y:0,a:90,r:r*.95,sg});
+    else ls.push({t:'o',x,y:0,r:r*.8,sg});});
+  return ls;
+}
+
+function renderDi(){
+  const m=diModel();S.di.m=m;
+  const W=940,base=618,top=76,range=base-top;
+  const {A,B}=m;
+  const aos=[];[[A,0],[B,1]].forEach(([sym,side])=>{const a=ATOMS[sym];aos.push({side,k:'s',E:a.s,sym});if(a.p!==undefined)aos.push({side,k:'p',E:a.p,sym});});
+  const allE=[...aos.map(a=>a.E),...m.groups.map(g=>g.E)];const E0=Math.min(...allE),E1=Math.max(...allE),sc=range/((E1-E0)||1);
+  const hOf=E=>(E-E0)*sc;
+  // spread AO groups per side, MO groups globally
+  [0,1].forEach(side=>{const L=aos.filter(a=>a.side===side).sort((a,b)=>a.E-b.E);const h=spread(L.map(a=>hOf(a.E)),42,0,range);L.forEach((a,i)=>a.y=base-h[i]);});
+  const gh=spread(m.groups.map(g=>hOf(g.E)),52,0,range-4);m.groups.forEach((g,i)=>g.y=base-gh[i]);
+  const aoY=(side,k)=>(aos.find(a=>a.side===side&&a.k===(k==='s'?'s':'p'))||{}).y;
+  const sel=S.di.sel==null||S.di.sel>=m.groups.length?(m.homo>=0?m.homo:0):S.di.sel;S.di.sel=sel;
+  const lbl=S.di.label;
+  let o='';
+  // axis
+  o+=`<path class="axis" d="M26 ${base+8}V${top-24}M20 ${top-16}L26 ${top-26}L32 ${top-16}"/><text transform="translate(12 ${(top+base)/2}) rotate(-90)" text-anchor="middle" font-size="13" fill="var(--muted)" font-weight="600">Energy</text>`;
+  o+=`<text x="95" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">${A} atomic orbitals</text><text x="470" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="var(--accent)">Molecular orbitals</text><text x="845" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">${B} atomic orbitals</text>`;
+  // geometry of groups
+  m.groups.forEach(g=>{const n=g.mos.length;g.wl=n<=2?56:n<=4?44:34;g.tw=n*g.wl+(n-1)*8;g.x0=470-g.tw/2;});
+  // connectors
+  let cn='';
+  m.groups.forEach((g,gi)=>{g.mos.forEach((mo,mi)=>{if(mo.block==='py')return;
+    mo.c.forEach(({ao,v})=>{const w=v*v;if(w<0.025)return;const sy=aoY(ao.side,ao.k);if(sy==null)return;
+      const x1=ao.side===0?(ao.k==='s'?128:145):(ao.k==='s'?812:795), x2=ao.side===0?g.x0:g.x0+g.tw;
+      cn+=`<line class="cn${S.di.picked&&gi===sel?' on':''}" x1="${x1}" y1="${sy}" x2="${x2}" y2="${g.y}" style="--o:${Math.min(1,.28+1.6*w).toFixed(2)};opacity:var(--o);stroke-width:${(1+2.2*w).toFixed(1)}"/>`;});});});
+  o+=`<g id="cnG" class="${S.di.picked?'sel':''}">${cn}</g>`;
+  // AO levels
+  let ei=0;
+  aos.forEach(a=>{const oc=aoOcc(a.sym);const cx=a.side===0?95:845;
+    if(a.k==='s'){const x0=cx-33;o+=`<line class="lv" x1="${x0}" x2="${x0+66}" y1="${a.y}" y2="${a.y}"/>`;
+      for(let k=0;k<oc.s;k++)o+=arrow(cx+(oc.s===1?0:(k?5:-5)),a.y,k===0,ei++);
+      o+=`<text x="${cx}" y="${a.y+19}" text-anchor="middle" font-size="14" font-weight="600" class="halo">${ATOMS[a.sym].n}s</text><text x="${cx}" y="${a.y-12}" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--muted)" class="halo">${fmtE(a.E)}</text>`;}
+    else{const ord=a.side===0?['x','y','z']:['z','y','x'];
+      ord.forEach((ax,i)=>{const x0=(a.side===0?45:795)+i*35;const idx={x:0,y:1,z:2}[ax];o+=`<line class="lv" x1="${x0}" x2="${x0+30}" y1="${a.y}" y2="${a.y}"/>`;
+        const c=oc.pc[idx];for(let k=0;k<c;k++)o+=arrow(x0+15+(c===1?0:(k?5:-5)),a.y,k===0,ei++);});
+      o+=`<text x="${cx}" y="${a.y+19}" text-anchor="middle" font-size="14" font-weight="600" class="halo">${ATOMS[a.sym].n}p</text><text x="${cx}" y="${a.y-12}" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--muted)" class="halo">${fmtE(a.E)}</text>`;}});
+  // MO groups
+  m.groups.forEach((g,gi)=>{
+    const lx=g.x0+g.tw+14,lab=g.mos[0];
+    o+=`<g class="mog${gi===sel?' on':''}" data-g="${gi}" tabindex="0" role="button" aria-label="${esc(lab.tx)} orbital"><rect class="hit" x="${g.x0-8}" y="${g.y-47}" width="${g.tw+16+136}" height="54"/>`;
+    g.mos.forEach((mo,i)=>{const lx0=g.x0+i*(g.wl+8);
+      o+=`<line class="lv" x1="${lx0}" x2="${lx0+g.wl}" y1="${g.y}" y2="${g.y}"/>`;
+      o+=thumb(moLobes(mo),lx0,g.y-45,g.wl,g.wl*32/60);
+      const cx=lx0+g.wl/2;if(mo.occ>=1)o+=arrow(cx+(mo.occ===2?-5:0),g.y,true,ei++);if(mo.occ===2)o+=arrow(cx+5,g.y,false,ei++);});
+    let t1='',t2='';
+    const tx=`<tspan font-weight="700">${svgt(lab.tx,15)}</tspan>`, mu=svgt(lab.mu,15);
+    if(lbl==='text'){t1=svgt(lab.tx,15);}else if(lbl==='mull'){t1=svgt(lab.mu,15);t2=svgt(lab.term,12);}else{t1=svgt(lab.tx,15);t2=svgt(lab.mu,12)+'<tspan font-size="12"> · </tspan>'+svgt(lab.term,12);}
+    o+=`<text x="${lx}" y="${g.y-9}" font-size="15" font-weight="700" class="halo">${t1}</text>`;
+    if(t2)o+=`<text x="${lx}" y="${g.y+8}" font-size="12" fill="var(--muted)" class="halo">${t2}</text>`;
+    const tag=gi===m.homo?'HOMO':gi===m.lumo?'LUMO':'';
+    if(tag)o+=`<rect x="${lx+86}" y="${g.y-24}" width="48" height="17" rx="3" fill="var(--hl)"/><text x="${lx+110}" y="${g.y-11.5}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--hl-ink)">${tag}</text>`;
+    o+=`</g>`;});
+  const svg=$('#diSvg');svg.innerHTML=o;
+  // title + sidebar
+  const q=S.di.q;
+  $('#diTitle').innerHTML=`MO diagram of ${formula(A,B,q)}`;
+  const R=3-2*S.di.t;$('#diR').textContent=`R = ${R.toFixed(2)} × R_eq`;
+  fillSide(m);renderDet(m,sel);
+}
+
+function fillSide(m){
+  const {A,B,q}=S.di;const pg=m.hom?'D<sub>∞h</sub>':'C<sub>∞v</sub>';
+  const bo=(m.nb-m.na)/2;
+  const cfg=m.groups.filter(g=>g.n>0).map(g=>{const t=g.mos[0].tx;const k=g.mos.length>1?g.n:g.n;return `<span style="white-space:nowrap">(${htm(t)})<sup>${g.n}</sup></span>`;}).join(' ');
+  const mag=m.unp>0?`<span class="para">Paramagnetic</span> · ${m.unp} unpaired`:`<span class="dia">Diamagnetic</span>`;
+  const bl=BL[key(A,B,q)];
+  const h=m.homo>=0?m.groups[m.homo].mos[0]:null,l=m.lumo>=0?m.groups[m.lumo].mos[0]:null;
+  const rows=[['Point group',pg],['Valence electrons',m.ne],['Configuration',`<span style="font-weight:500">${cfg||'—'}</span>`],
+   ['Bond order',m.lam<0.12?`0 <span class="hint">(too far apart)</span>`:`(${m.nb} − ${m.na}) / 2 = <b>${Number.isInteger(bo)?bo:bo.toFixed(1)}</b>`],
+   ['Magnetism',mag],['HOMO',h?`<span class="hlbadge">${htm(h.tx)}</span> ${htm(h.term)}`:'—'],['LUMO',l?`<span class="hlbadge">${htm(l.tx)}</span> ${htm(l.term)}`:'—']];
+  if(bl)rows.push(['Bond length (exp.)',bl+' pm']);
+  $('#diSum').innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+  let why='';
+  if(m.hom&&m.aP){const a=ATOMS[A];const gap=a.p-a.s;const w=mixWeight(A,B);
+    why=a.n>2?`${A} uses its 3s and 3p orbitals. The order is that of F₂: σ(3p) lies below π(3p).`:w>0.5?`The 2s–2p gap of ${A} is only ${gap.toFixed(1)} eV, so s–p mixing pushes the σ(2p) level above π(2p). This is the B₂–N₂ ordering.`:w<0.05?`The 2s–2p gap of ${A} is ${gap.toFixed(1)} eV, too large for s–p mixing, so σ(2p) lies below π(2p). This is the O₂–F₂ ordering.`:'';}
+  else if(!m.hom){const b=m.mos.filter(x=>x.block==='sigma'&&x.kind==='b').sort((x,y)=>x.same-y.same)[0];
+    if(b){const wA=b.wA;const hi=wA>.5?A:B;why=`The bonding σ orbital is ${Math.round(Math.max(wA,1-wA)*100)}% ${hi} and ${Math.round(Math.min(wA,1-wA)*100)}% ${hi===A?B:A}: the electrons sit closer to the atom whose orbitals are lower in energy. There is no g/u label because there is no centre of inversion.`;}}
+  if(!bl)why+=' This combination is not one of the ready examples. The bond order is a simple electron count and may not describe a real molecule.';
+  $('#diWhy').textContent=why.trim();
+}
+
+function compList(mo){return mo.c.map(({ao,v})=>({n:`${ao.sym} ${ao.k==='s'?(ATOMS[ao.sym].n+'s'):(ATOMS[ao.sym].n+'p'+ao.k.slice(1))}`,p:v*v})).filter(x=>x.p>.03).sort((a,b)=>b.p-a.p);}
+function renderDet(m,sel){
+  const g=m.groups[sel];if(!g){$('#diDet').innerHTML='';return;}const mo=g.mos[0];
+  const kindName={b:'Bonding',a:'Antibonding',n:'Nonbonding'}[mo.kind];
+  const big=`<svg class="big" viewBox="-34 -17 ${g.mos.length>1?138:68} 34" width="${g.mos.length>1?300:200}" overflow="visible">${g.mos.map((x,i)=>`<g transform="translate(${i*70} 0)">${lobesSVG(moLobes(x))}</g>`).join('')}</svg>`;
+  let sym='';
+  if(m.hom){const isS=mo.block==='sigma';
+    sym=`<b>${htm(mo.mu)}</b> (term ${htm(mo.term)}). ${isS?'σ: cylindrically symmetric about the axis, no nodal plane containing it.':'π: one nodal plane contains the bond axis; the pair (π<sub>x</sub>, π<sub>y</sub>) is doubly degenerate.'} ${mo.par==='g'?'<b>g</b>: inversion through the midpoint leaves the sign unchanged.':'<b>u</b>: inversion through the midpoint reverses the sign.'}${isS?' The + superscript means it is symmetric on reflection in a plane containing the axis.':''}`;}
+  else sym=`<b>${htm(mo.mu)}</b> (term ${htm(mo.term)}). ${mo.block==='sigma'?'σ: no nodal plane containing the axis.':'π: one nodal plane containing the axis.'} With two different nuclei there is no inversion centre, so g/u labels do not apply (point group C<sub>∞v</sub>).`;
+  const comp=compList(mo).map(c=>`<span>${c.n}</span><div class="bar"><i style="width:${Math.round(c.p*100)}%"></i></div><span class="p">${Math.round(c.p*100)}%</span>`).join('');
+  $('#diDet').innerHTML=`<h3>Selected orbital</h3>${big}<div class="row" style="justify-content:center;margin-bottom:8px"><b style="font-size:17px">${htm(mo.tx)}</b><span class="tag ${mo.kind}">${kindName}</span><span class="hint">${g.n}/${g.mos.length*2} electrons</span></div><p class="hint" style="color:var(--ink)">${sym}</p><h3 style="margin-top:12px">Built from</h3><div class="comp">${comp}</div>`;
+}
+
+function initDi(){
+  const opt=ORDER.map(s=>`<option value="${s}">${s}</option>`).join('');
+  $('#diA').innerHTML=opt;$('#diB').innerHTML=opt;$('#diA').value=S.di.A;$('#diB').value=S.di.B;
+  const chips=PRESETS.map((p,i)=>p?`<button class="chip" data-i="${i}" aria-pressed="false">${formula(p[0],p[1],p[2])}</button>`:'<span class="sep"></span>').join('');
+  $('#diChips').innerHTML=chips;
+  const sync=()=>{$$('#diChips .chip').forEach(b=>{const p=PRESETS[+b.dataset.i];b.setAttribute('aria-pressed',p[0]===S.di.A&&p[1]===S.di.B&&p[2]===S.di.q);});$('#diA').value=S.di.A;$('#diB').value=S.di.B;$('#diQ').value=S.di.q;};
+  const go=()=>{S.di.sel=null;S.di.picked=false;sync();renderDi();};
+  $('#diChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const p=PRESETS[+b.dataset.i];Object.assign(S.di,{A:p[0],B:p[1],q:p[2]});go();});
+  $('#diA').onchange=e=>{S.di.A=e.target.value;go();};$('#diB').onchange=e=>{S.di.B=e.target.value;go();};$('#diQ').onchange=e=>{S.di.q=+e.target.value;go();};
+  $('#diT').oninput=e=>{S.di.t=+e.target.value;renderDi();};
+  $('#diSnap').onclick=()=>{S.di.t=1;$('#diT').value=1;renderDi();};
+  $('#diFill').onclick=()=>{const s=$('#diSvg');s.classList.remove('play');void s.getBoundingClientRect();s.classList.add('play');};
+  $$('#diLab button').forEach(b=>b.onclick=()=>{S.di.label=b.dataset.v;$$('#diLab button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderDi();});
+  const pick=e=>{const g=e.target.closest('.mog');if(!g)return;if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;const i=+g.dataset.g;S.di.picked=!(S.di.picked&&S.di.sel===i);S.di.sel=i;renderDi();};
+  $('#diSvg').addEventListener('click',pick);$('#diSvg').addEventListener('keydown',pick);
+  sync();renderDi();
+}
+
+
+/* ================= overlap lab ================= */
+const AOS=[{k:'s',lab:'s'},{k:'pz',lab:'p_z'},{k:'px',lab:'p_x'},{k:'py',lab:'p_y'}];
+function aoLobe(k,side,d,sg=1,r=11){const x=side===0?-d:d;
+  if(k==='s')return [{t:'s',x,y:0,sg,r}];
+  if(k==='pz')return [{t:'p',x,y:0,a:side===0?0:180,sg,r}];
+  if(k==='px')return [{t:'p',x,y:0,a:90,sg,r}];
+  return [{t:'o',x,y:0,sg,r}];}
+const Ssig=R=>(1+R+R*R/3)*Math.exp(-R), Spi=R=>(1+R+0.4*R*R+R*R*R/15)*Math.exp(-R);
+function classify(a,b){
+  const sg=k=>k==='s'||k==='pz';
+  if(sg(a)&&sg(b)){ if(a===b)return {ok:1,type:'σ',same:1}; return {ok:1,type:'σ',same:0}; }
+  if(a===b&&(a==='px'||a==='py'))return {ok:1,type:'π',same:1};
+  if((a==='px'&&b==='py')||(a==='py'&&b==='px'))return {ok:0,why:'p<sub>x</sub> and p<sub>y</sub> are perpendicular. Every region where they overlap with the same sign is matched by an equal region with opposite sign, so S = 0.'};
+  return {ok:0,why:`${a==='s'||a==='pz'?'One orbital is σ and the other is π':'One orbital is π and the other is σ'}. They differ in symmetry about the bond axis: the + and − overlap regions are equal in size, so S = 0.`};
+}
+function initLab(){
+  const col=(side,id)=>{$(id).innerHTML=AOS.map(a=>`<button class="aoBtn" data-side="${side}" data-k="${a.k}" aria-pressed="false"><svg width="46" height="30" viewBox="-30 -16 60 32" overflow="visible">${lobesSVG(aoLobe(a.k,side,0,1,9))}</svg><span>${htm(a.lab)}</span></button>`).join('');};
+  col(0,'#aoA');col(1,'#aoB');
+  let drag=null;
+  const mid=()=>$('.labmid').getBoundingClientRect();
+  const ctr=(b,right)=>{const r=b.getBoundingClientRect(),m=mid();return {x:(right?r.right:r.left)-m.left,y:r.top+r.height/2-m.top};};
+  document.addEventListener('pointerdown',e=>{const b=e.target.closest('.aoBtn');if(!b)return;drag={side:+b.dataset.side,k:b.dataset.k,x:e.clientX,y:e.clientY,moved:false,el:b};});
+  document.addEventListener('pointermove',e=>{if(!drag)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6)drag.moved=true;
+    if(drag.moved){const m=mid(),c=ctr(drag.el,drag.side===0);$('#linkSvg').innerHTML=`<line x1="${c.x}" y1="${c.y}" x2="${e.clientX-m.left}" y2="${e.clientY-m.top}" stroke="var(--dash)" stroke-width="2.5" stroke-dasharray="6 5"/>`;}});
+  document.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;
+    const t=document.elementFromPoint(e.clientX,e.clientY),tb=t&&t.closest&&t.closest('.aoBtn');
+    if(d.moved&&tb&&+tb.dataset.side!==d.side){const a=d.side===0?d.k:tb.dataset.k,b=d.side===0?tb.dataset.k:d.k;S.lab.a=a;S.lab.b=b;}
+    else if(!d.moved){if(d.side===0)S.lab.a=d.k;else S.lab.b=d.k;}
+    renderLab();});
+  document.addEventListener('click',e=>{const b=e.target.closest('.aoBtn');if(!b||e.detail)return;S.lab[b.dataset.side==='0'?'a':'b']=b.dataset.k;renderLab();});
+  $('#labR').oninput=e=>{S.lab.R=+e.target.value;renderLab();};
+  renderLab();window.addEventListener('resize',()=>S.tab==='lab'&&drawLink());
+}
+function drawLink(){const {a,b}=S.lab;if(!a||!b){$('#linkSvg').innerHTML='';return;}
+  const ba=$(`.aoBtn[data-side="0"][data-k="${a}"]`),bb=$(`.aoBtn[data-side="1"][data-k="${b}"]`);if(!ba||!bb)return;
+  const m=$('.labmid').getBoundingClientRect(),ra=ba.getBoundingClientRect(),rb=bb.getBoundingClientRect();
+  const x1=ra.right-m.left,y1=ra.top+ra.height/2-m.top,x2=rb.left-m.left,y2=rb.top+rb.height/2-m.top;
+  $('#linkSvg').innerHTML=`<path d="M${x1} ${y1}C${x1+60} ${y1} ${x2-60} ${y2} ${x2} ${y2}" fill="none" stroke="var(--dash)" stroke-width="2.5" stroke-dasharray="6 5"/>`;}
+function renderLab(){
+  const {a,b,R}=S.lab;
+  $$('.aoBtn').forEach(x=>x.setAttribute('aria-pressed',(x.dataset.side==='0'?a:b)===x.dataset.k));
+  $('#labRv').textContent=`R = ${R.toFixed(1)} bohr`;
+  const d=6+R*4.2,vb='-60 -26 120 52';
+  const panel=(title,ls,cap)=>`<div class="panel"><h4>${title}</h4><svg viewBox="${vb}" overflow="visible">${lobesSVG(ls)}<circle cx="${-d}" cy="0" r="1.3" fill="var(--ink)"/><circle cx="${d}" cy="0" r="1.3" fill="var(--ink)"/></svg><p class="cap">${cap}</p></div>`;
+  let html='',verdict='',cls='idle';
+  if(!a||!b){html=panel('Atoms',[...(a?aoLobe(a,0,d):[]),...(b?aoLobe(b,1,d):[])],'Orbitals before they interact.')+`<div class="panel"><h4>In phase</h4><p class="cap">Choose an orbital on each atom.</p></div><div class="panel"><h4>Out of phase</h4><p class="cap">Choose an orbital on each atom.</p></div>`;verdict='Pick one orbital on each atom to see whether they can combine.';}
+  else{
+    const c=classify(a,b);
+    html=panel('Atoms',[...aoLobe(a,0,d),...aoLobe(b,1,d)],'Before overlap: each atom keeps its own orbital.');
+    html+=panel('In phase (+ with +)',[...aoLobe(a,0,d),...aoLobe(b,1,d,1)],c.ok?(c.type==='σ'?'Lobes of the same sign merge between the nuclei: electron density builds up there.':'Side-by-side lobes of the same sign merge above and below the axis.'):'The + lobe covers equal + and − regions: the gains and losses cancel.');
+    html+=panel('Out of phase (+ with −)',[...aoLobe(a,0,d),...aoLobe(b,1,d,-1)],c.ok?'Opposite signs meet at a node between the nuclei: density is removed from the bond region.':'Flipping the phase changes nothing: the overlap is still zero.');
+    const S0=c.ok?(c.type==='σ'?Ssig(R)*(c.same?1:.55):Spi(R)):0;
+    const lvl=(x,y,w=60)=>`<line class="lv" x1="${x}" x2="${x+w}" y1="${y}" y2="${y}"/>`;
+    const dl=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--dash)" stroke-dasharray="5 4"/>`;
+    const dE=c.ok?12+46*Math.min(1,S0):0,y0=60;
+    let lab1='',lab2='';
+    if(c.ok){const pi=c.type==='π';
+      if(c.same){lab1=pi?'π_u':'σ_g^+';lab2=pi?'π_g^{*}':'σ_u^{+*}';}else{lab1='σ^+';lab2='σ^{+*}';}
+      verdict=`<b>${htm(AOS.find(x=>x.k===a).lab)} + ${htm(AOS.find(x=>x.k===b).lab)} → ${c.type}</b>. Same symmetry about the axis, overlap S ≈ ${S0.toFixed(2)} at this distance. They form a bonding MO <b>${htm(lab1)}</b> and an antibonding MO <b>${htm(lab2)}</b>.${c.same?'':' An s orbital on one atom and a p<sub>z</sub> on the other share Σ<sup>+</sup> symmetry. This overlap is the origin of s–p mixing.'}${c.same?` With two identical atoms the in-phase and out-of-phase combinations are also labelled g and u.`:''}`;cls='ok';}
+    else{verdict=`<b>No interaction.</b> ${c.why} Both orbitals stay at their original energies as nonbonding levels.`;cls='no';lab1='';}
+    verdict+=`<svg viewBox="0 0 300 120" width="300" style="display:block;margin-top:10px;max-width:100%" role="img" aria-label="Energy levels">
+      ${lvl(20,y0)}${lvl(220,y0)}${lvl(120,y0+dE)}${lvl(120,y0-dE)}
+      ${dl(80,y0,120,y0+dE)}${dl(80,y0,120,y0-dE)}${dl(220,y0,180,y0+dE)}${dl(220,y0,180,y0-dE)}
+      <text x="50" y="${y0+18}" text-anchor="middle" font-size="12" fill="var(--ink)">${htm(AOS.find(x=>x.k===a).lab).replace(/<[^>]+>/g,'')}</text>
+      <text x="250" y="${y0+18}" text-anchor="middle" font-size="12" fill="var(--ink)">${htm(AOS.find(x=>x.k===b).lab).replace(/<[^>]+>/g,'')}</text>
+      ${c.ok?`<text x="150" y="${y0+dE+17}" text-anchor="middle" font-size="12" fill="var(--ink)">${svgt(lab1,12)}</text><text x="150" y="${y0-dE-7}" text-anchor="middle" font-size="12" fill="var(--ink)">${svgt(lab2,12)}</text>`:`<text x="150" y="${y0-9}" text-anchor="middle" font-size="12" fill="var(--muted)">no splitting</text>`}</svg>`;
+  }
+  $('#labPanels').innerHTML=html;const v=$('#labVerdict');v.className='verdict '+cls;v.innerHTML=verdict;
+  // curves
+  const W=300,H=150,x0=34,x1=288,y0=12,y1=118;const X=r=>x0+(r-0)/8*(x1-x0),Y=s=>y1-s*(y1-y0);
+  const pts=f=>{let p='';for(let r=0;r<=8.001;r+=.2)p+=(p?'L':'M')+X(r).toFixed(1)+' '+Y(f(r)).toFixed(1);return p;};
+  let g=`<path d="M${x0} ${y1}H${x1}M${x0} ${y0}V${y1}" stroke="var(--muted)" fill="none"/>`;
+  [0,2,4,6,8].forEach(r=>g+=`<text x="${X(r)}" y="${y1+14}" font-size="10.5" text-anchor="middle" fill="var(--muted)">${r}</text>`);
+  [0,.5,1].forEach(s=>g+=`<text x="${x0-6}" y="${Y(s)+4}" font-size="10.5" text-anchor="end" fill="var(--muted)">${s}</text>`);
+  g+=`<path d="${pts(Ssig)}" fill="none" stroke="var(--dash)" stroke-width="2"/><path d="${pts(Spi)}" fill="none" stroke="var(--neg)" stroke-width="2"/>`;
+  g+=`<line x1="${X(R)}" x2="${X(R)}" y1="${y0}" y2="${y1}" stroke="var(--ink)" stroke-dasharray="3 3"/>`;
+  g+=`<text x="${x1}" y="${y1+30}" text-anchor="end" font-size="11" fill="var(--muted)">R (bohr)</text><text x="${x1-70}" y="${y0+14}" font-size="11" fill="var(--dash)" font-weight="700">σ-type</text><text x="${x1-70}" y="${y0+28}" font-size="11" fill="var(--neg)" font-weight="700">π-type</text><text x="${x0-26}" y="${y0-1}" font-size="11" fill="var(--muted)">S</text>`;
+  $('#labCurve').innerHTML=g;
+  drawLink();
+}
+
+/* ================= polyatomics ================= */
+const s_=(x,y,sg=1,r=9)=>({t:'s',x,y,sg,r}),p_=(x,y,a,sg=1,r=9)=>({t:'p',x,y,a,sg,r}),o_=(x,y,sg=1,r=9)=>({t:'o',x,y,sg,r});
+const Ls=(l,r_,r=8)=>[s_(-34,0,l,r),s_(34,0,r_,r)], Lps=(l,r_,r=8)=>[p_(-34,0,0,l,r),p_(34,0,180,r_,r)], Lpx=(l,r_,r=8)=>[p_(-34,0,90,l,r),p_(34,0,90,r_,r)], Lpy=(l,r_,r=8)=>[o_(-34,0,l,r),o_(34,0,r_,r)];
+const tri=(c1,c2,c3,r=8)=>[[0,24,c1],[-21,-12,c2],[21,-12,c3]].filter(a=>a[2]!==0).map(([x,y,c])=>s_(x,y,Math.sign(c),r*Math.sqrt(Math.abs(c))));
+const td=(c,r=1)=>[[14,14,8],[-14,-14,8],[-14,14,6],[14,-14,6]].map((p,i)=>s_(p[0],p[1],c[i],p[2]*r));
+const M1=(name,sym,E,kind,occ,parts,txt)=>({name,sym,E,kind,occ,deg:1,parts:[parts],txt});
+const Mn=(name,sym,E,kind,occ,mem,txt)=>({name,sym,E,kind,occ,deg:mem.length,parts:mem,txt});
+const pair=(f,k)=>[0,1].map(i=>f(i,k));
+const POLY={
+h3lin:{label:'H<sub>3</sub><sup>+</sup> linear',pg:'D<sub>∞h</sub>',ve:2,nb:2,cenName:'Central H',salTitle:'SALCs of the two end H atoms (H₂-like)',red:'Γ(2 × H 1s) = σ<sub>g</sub><sup>+</sup> + σ<sub>u</sub><sup>+</sup>',
+ note:'The simplest multicentre bond. Two electrons delocalised over three nuclei (3c–2e). Compare the triangular form: the same ion is more stable as an equilateral triangle.',
+ cen:[{id:'1s',lab:'H 1s',E:-13.6,sym:'σ_g^+',m:[[s_(0,0,1,10)]]}],
+ sal:[{id:'sg',lab:'σ_g SALC',E:-17,sym:'σ_g^+',m:[Ls(1,1,8)]},{id:'su',lab:'σ_u SALC',E:-10,sym:'σ_u^+',m:[Ls(-1,1,8)]}],
+ mos:[M1('1σ_g','σ_g^+',-22,'b',2,[['c.1s',.75,1],['s.sg',1,1]],'In-phase mixing of the central 1s with the σg group orbital: one orbital spread over all three nuclei, holding them together with two electrons.'),
+  M1('1σ_u','σ_u^+',-10,'n',0,[['s.su',1,1]],'The central 1s is g, so nothing matches this u group orbital. It stays nonbonding, with a node through the central atom.'),
+  M1('2σ_g^{*}','σ_g^+',-4,'a',0,[['c.1s',1,1],['s.sg',.8,-1]],'Out-of-phase partner of 1σg: the 1s and the σg group orbital cancel between the nuclei.')]},
+h3tri:{label:'H<sub>3</sub><sup>+</sup> triangular',pg:'D<sub>3h</sub>',ve:2,nb:3,cenName:'',salTitle:'H 1s SALCs',red:'Γ(3 × H 1s) = a<sub>1</sub>′ + e′',
+ note:'No central atom, so the three 1s orbitals are the whole basis. The a₁′ combination is bonding (3c–2e); e′ is a degenerate antibonding pair. This is the stable geometry, about 4.5 eV below H₂ + H⁺.',
+ cen:[],
+ sal:[{id:'a1',lab:'a_1′ SALC',E:-13.6,sym:'a_1′',m:[tri(1,1,1)]},{id:'e',lab:'e′ SALC',E:-13.6,sym:'e′',m:[tri(0,-1,1,9),tri(2,-1,-1,8)]}],
+ mos:[M1('1a_1′','a_1′',-26,'b',2,[['s.a1',1.15,1]],'All three 1s orbitals in phase: no nodes, bonding between every pair of nuclei.'),
+  Mn('1e′^{*}','e′',-7,'a',0,[[['s.e:0',1.1,1]],[['s.e:1',1.1,1]]],'Degenerate pair with one nodal plane each. Both are antibonding and empty.')]},
+beh2:{label:'BeH<sub>2</sub>',pg:'D<sub>∞h</sub>',ve:4,nb:2,cenName:'Be',salTitle:'H SALCs (2 × H 1s)',red:'Γ(2 × H 1s) = σ<sub>g</sub><sup>+</sup> + σ<sub>u</sub><sup>+</sup>',
+ note:'Be 2s (σg) and 2pz (σu) each find a partner among the H group orbitals. The 2px and 2py (πu) have no partner and stay empty: that is the LUMO that makes BeH₂ a Lewis acid.',
+ cen:[{id:'2s',lab:'Be 2s',E:-9.3,sym:'σ_g^+',m:[[s_(0,0,1,12)]]},{id:'2pz',lab:'Be 2p_z',E:-6,sym:'σ_u^+',m:[[p_(0,0,0,1,13)]]},{id:'2pi',lab:'Be 2p_x,y',E:-6,sym:'π_u',m:[[p_(0,0,90,1,12)],[o_(0,0,1,11)]]}],
+ sal:[{id:'sg',lab:'σ_g SALC',E:-13.6,sym:'σ_g^+',m:[Ls(1,1,9)]},{id:'su',lab:'σ_u SALC',E:-13.6,sym:'σ_u^+',m:[Ls(-1,1,9)]}],
+ mos:[M1('1σ_g','σ_g^+',-19,'b',2,[['c.2s',.7,1],['s.sg',1,1]],'Be 2s in phase with the σg H group orbital. Mostly H in character because H lies lower in energy.'),
+  M1('1σ_u','σ_u^+',-15,'b',2,[['c.2pz',.7,1],['s.su',1,1]],'Be 2pz with the σu H group orbital: one node through Be.'),
+  Mn('1π_u','π_u',-6,'n',0,pair(i=>[[`c.2pi:${i}`,1,1]]),'No H orbital has π symmetry. These are pure Be 2p orbitals, empty and nonbonding (LUMO).'),
+  M1('2σ_g^{*}','σ_g^+',-3,'a',0,[['c.2s',1,1],['s.sg',.8,-1]],'Antibonding partner of 1σg.'),
+  M1('2σ_u^{*}','σ_u^+',0,'a',0,[['c.2pz',1,1],['s.su',.8,-1]],'Antibonding partner of 1σu.')]},
+co2:{label:'CO<sub>2</sub>',pg:'D<sub>∞h</sub>',ve:16,nb:2,cenName:'C',salTitle:'O SALCs (2s, 2pσ, 2pπ of two O atoms)',red:'Γ(O 2s) = Γ(O 2pσ) = σ<sub>g</sub><sup>+</sup> + σ<sub>u</sub><sup>+</sup>; Γ(O 2pπ) = π<sub>u</sub> + π<sub>g</sub>',
+ note:'The πg set is the HOMO: pure O 2p lone pairs, because carbon has no g-symmetry π orbital. Counting the O 2s levels and 1πg as nonbonding gives a total bond order of 4, which is two C=O bonds.',
+ cen:[{id:'2s',lab:'C 2s',E:-19.4,sym:'σ_g^+',m:[[s_(0,0,1,10)]]},{id:'2pz',lab:'C 2p_z',E:-10.7,sym:'σ_u^+',m:[[p_(0,0,0,1,11)]]},{id:'2pi',lab:'C 2p_x,y',E:-10.7,sym:'π_u',m:[[p_(0,0,90,1,10)],[o_(0,0,1,9)]]}],
+ sal:[{id:'sg2s',lab:'σ_g (O 2s)',E:-32.4,sym:'σ_g^+',m:[Ls(1,1,8)]},{id:'su2s',lab:'σ_u (O 2s)',E:-32.4,sym:'σ_u^+',m:[Ls(-1,1,8)]},
+  {id:'sg2p',lab:'σ_g (O 2p)',E:-15.9,sym:'σ_g^+',m:[Lps(1,1,8)]},{id:'su2p',lab:'σ_u (O 2p)',E:-15.9,sym:'σ_u^+',m:[Lps(-1,1,8)]},
+  {id:'pu',lab:'π_u (O 2p)',E:-15.9,sym:'π_u',m:[Lpx(1,1,8),Lpy(1,1,8)]},{id:'pg',lab:'π_g (O 2p)',E:-15.9,sym:'π_g',m:[Lpx(1,-1,8),Lpy(1,-1,8)]}],
+ mos:[M1('1σ_g','σ_g^+',-38,'n',2,[['s.sg2s',1,1],['c.2s',.3,1]],'Essentially the O 2s group orbital: an oxygen lone-pair-like level, only weakly bonding.'),
+  M1('1σ_u','σ_u^+',-34,'n',2,[['s.su2s',1,1],['c.2pz',.3,1]],'The σu partner of the O 2s group orbitals, also nearly nonbonding.'),
+  M1('2σ_g','σ_g^+',-23.5,'b',2,[['c.2s',.8,1],['s.sg2p',1,1],['s.sg2s',.3,-1]],'C 2s with the σg O 2pσ group orbital: a C–O σ bond.'),
+  M1('2σ_u','σ_u^+',-20.5,'b',2,[['c.2pz',.8,1],['s.su2p',1,1],['s.su2s',.3,-1]],'C 2pz with the σu O 2pσ group orbital: the second σ bond.'),
+  Mn('1π_u','π_u',-19,'b',4,pair(i=>[[`c.2pi:${i}`,.8,1],[`s.pu:${i}`,1,1]]),'C 2px/2py with the πu O group orbitals: two π bonds, one in each plane.'),
+  Mn('1π_g','π_g',-14,'n',4,pair(i=>[[`s.pg:${i}`,1,1]]),'No carbon orbital has πg symmetry, so these O 2p combinations are nonbonding. This is the HOMO.'),
+  Mn('2π_u^{*}','π_u',-6,'a',0,pair(i=>[[`c.2pi:${i}`,1,1],[`s.pu:${i}`,.8,-1]]),'The π antibonding pair. The LUMO is where electrons go on reduction or attack by nucleophiles.'),
+  M1('3σ_g^{*}','σ_g^+',-2,'a',0,[['c.2s',1,1],['s.sg2p',.8,-1]],'σ antibonding, empty.'),
+  M1('3σ_u^{*}','σ_u^+',1,'a',0,[['c.2pz',1,1],['s.su2p',.8,-1]],'σ antibonding, empty.')]},
+xef2:{label:'XeF<sub>2</sub> (partial)',pg:'D<sub>∞h</sub>',ve:4,nb:2,cenName:'Xe',salTitle:'F 2pσ SALCs',red:'Γ(2 × F 2pσ) = σ<sub>g</sub><sup>+</sup> + σ<sub>u</sub><sup>+</sup>',
+ note:'Partial diagram, σ interactions only. Four electrons occupy a 3-centre bonding orbital and a nonbonding F-only orbital, so each Xe–F bond has order ½. No d orbitals are needed to explain hypervalence.',
+ cen:[{id:'5pz',lab:'Xe 5p_z',E:-12.1,sym:'σ_u^+',m:[[p_(0,0,0,1,13)]]}],
+ sal:[{id:'sg',lab:'σ_g SALC',E:-18.7,sym:'σ_g^+',m:[Lps(1,1,9)]},{id:'su',lab:'σ_u SALC',E:-18.7,sym:'σ_u^+',m:[Lps(-1,1,9)]}],
+ mos:[M1('1σ_u','σ_u^+',-21.5,'b',2,[['c.5pz',.7,1],['s.su',1,1]],'Xe 5pz with the σu F group orbital: a 3-centre bonding orbital.'),
+  M1('1σ_g','σ_g^+',-18.7,'n',2,[['s.sg',1,1]],'Xe has no σg orbital in this partial diagram, so this F combination is nonbonding. It is the HOMO here.'),
+  M1('2σ_u^{*}','σ_u^+',-8,'a',0,[['c.5pz',1,1],['s.su',.8,-1]],'3-centre antibonding orbital, empty (LUMO).')]},
+h2o:{label:'H<sub>2</sub>O',pg:'C<sub>2v</sub>',ve:8,nb:2,cenName:'O',salTitle:'H SALCs (2 × H 1s)',red:'Γ(2 × H 1s) = a<sub>1</sub> + b<sub>2</sub> (molecule in the yz plane)',
+ note:'The molecule lies in the yz plane, so O 2py is b₂ and 2px is b₁. Only a₁ and b₂ match the H group orbitals. The b₁ lone pair is the HOMO, which is why water is a good donor.',
+ cen:[{id:'2s',lab:'O 2s',E:-32.4,sym:'a_1',m:[[s_(0,6,1,10)]]},{id:'2pz',lab:'O 2p_z',E:-15.85,sym:'a_1',m:[[p_(0,6,270,1,11)]]},{id:'2py',lab:'O 2p_y',E:-15.85,sym:'b_2',m:[[p_(0,6,0,1,11)]]},{id:'2px',lab:'O 2p_x',E:-15.85,sym:'b_1',m:[[o_(0,6,1,12)]]}],
+ sal:[{id:'a1',lab:'a_1 SALC',E:-14.5,sym:'a_1',m:[[s_(-22,-14,1,8),s_(22,-14,1,8)]]},{id:'b2',lab:'b_2 SALC',E:-12.8,sym:'b_2',m:[[s_(-22,-14,-1,8),s_(22,-14,1,8)]]}],
+ mos:[M1('1a_1','a_1',-34,'n',2,[['c.2s',1,1],['c.2pz',.3,1],['s.a1',.25,1]],'Mostly O 2s: a deep, nearly nonbonding level.'),
+  M1('1b_2','b_2',-19.5,'b',2,[['c.2py',.8,1],['s.b2',1,1]],'O 2py with the b₂ H group orbital: one O–H σ bonding combination.'),
+  M1('2a_1','a_1',-16,'b',2,[['c.2pz',.85,1],['c.2s',.35,-1],['s.a1',1,1]],'O 2pz (mixed with 2s) and the a₁ H group orbital: the second O–H σ bonding combination.'),
+  M1('1b_1','b_1',-12.6,'n',2,[['c.2px',1,1]],'Pure O 2px, perpendicular to the molecular plane. No H combination has b₁ symmetry, so it is a nonbonding lone pair (HOMO).'),
+  M1('3a_1^{*}','a_1',-4,'a',0,[['c.2pz',.9,1],['s.a1',.8,-1],['c.2s',.4,1]],'Antibonding a₁ combination, empty (LUMO).'),
+  M1('2b_2^{*}','b_2',-1,'a',0,[['c.2py',1,1],['s.b2',.8,-1]],'Antibonding b₂ combination, empty.')]},
+nh3:{label:'NH<sub>3</sub>',pg:'C<sub>3v</sub>',ve:8,nb:3,cenName:'N',salTitle:'H SALCs (3 × H 1s)',red:'Γ(3 × H 1s) = a<sub>1</sub> + e',
+ note:'Drawn looking down the C₃ axis. N 2s and 2pz are a₁ and pair with the a₁ H group orbital. N 2px and 2py are the e pair and match the e H group orbitals. The 2a₁ HOMO is the lone pair.',
+ cen:[{id:'2s',lab:'N 2s',E:-25.6,sym:'a_1',m:[[s_(0,0,1,10)]]},{id:'2pz',lab:'N 2p_z',E:-13.2,sym:'a_1',m:[[o_(0,0,1,12)]]},{id:'2pe',lab:'N 2p_x,y',E:-13.2,sym:'e',m:[[p_(0,0,0,1,11)],[p_(0,0,90,1,11)]]}],
+ sal:[{id:'a1',lab:'a_1 SALC',E:-13.6,sym:'a_1',m:[tri(1,1,1)]},{id:'e',lab:'e SALC',E:-13.6,sym:'e',m:[tri(0,-1,1,9),tri(2,-1,-1,8)]}],
+ mos:[M1('1a_1','a_1',-29,'b',2,[['c.2s',.8,1],['c.2pz',.3,1],['s.a1',.9,1]],'Mostly N 2s bonding with the a₁ H group orbital.'),
+  Mn('1e','e',-18,'b',4,pair(i=>[[`c.2pe:${i}`,.8,1],[`s.e:${i}`,1,1]]),'N 2px/2py with the e H group orbitals: two degenerate σ bonding orbitals.'),
+  M1('2a_1','a_1',-12,'n',2,[['c.2pz',1.1,1],['c.2s',.35,-1],['s.a1',.2,1]],'The lone pair: mostly N 2pz mixed with 2s, pointing away from the H atoms (HOMO).'),
+  M1('3a_1^{*}','a_1',-3,'a',0,[['c.2s',1,1],['s.a1',.8,-1],['c.2pz',.4,-1]],'Antibonding a₁, empty (LUMO).'),
+  Mn('2e^{*}','e',1,'a',0,pair(i=>[[`c.2pe:${i}`,1,1],[`s.e:${i}`,.8,-1]]),'Degenerate antibonding pair, empty.')]},
+bh3:{label:'BH<sub>3</sub>',pg:'D<sub>3h</sub>',ve:6,nb:3,cenName:'B',salTitle:'H SALCs (3 × H 1s)',red:'Γ(3 × H 1s) = a<sub>1</sub>′ + e′',
+ note:'Planar, so B 2pz (a₂″) is perpendicular to the plane and has no H partner. It stays empty as the LUMO, which explains why BH₃ is a strong Lewis acid (it dimerises to B₂H₆).',
+ cen:[{id:'2s',lab:'B 2s',E:-14.05,sym:'a_1′',m:[[s_(0,0,1,10)]]},{id:'2pe',lab:'B 2p_x,y',E:-8.3,sym:'e′',m:[[p_(0,0,0,1,11)],[p_(0,0,90,1,11)]]},{id:'2pz',lab:'B 2p_z',E:-8.3,sym:'a_2″',m:[[o_(0,0,1,12)]]}],
+ sal:[{id:'a1',lab:'a_1′ SALC',E:-13.6,sym:'a_1′',m:[tri(1,1,1)]},{id:'e',lab:'e′ SALC',E:-13.6,sym:'e′',m:[tri(0,-1,1,9),tri(2,-1,-1,8)]}],
+ mos:[M1('1a_1′','a_1′',-19,'b',2,[['c.2s',.8,1],['s.a1',1,1]],'B 2s with the totally symmetric H group orbital.'),
+  Mn('1e′','e′',-14.5,'b',4,pair(i=>[[`c.2pe:${i}`,.8,1],[`s.e:${i}`,1,1]]),'B 2px/2py with the e′ H group orbitals: two degenerate σ bonding orbitals.'),
+  M1('1a_2″','a_2″',-8.3,'n',0,[['c.2pz',1,1]],'Pure B 2pz, empty and nonbonding. The LUMO.'),
+  M1('2a_1′^{*}','a_1′',-4,'a',0,[['c.2s',1,1],['s.a1',.8,-1]],'Antibonding, empty.'),
+  Mn('2e′^{*}','e′',-2,'a',0,pair(i=>[[`c.2pe:${i}`,1,1],[`s.e:${i}`,.8,-1]]),'Antibonding pair, empty.')]},
+ch4:{label:'CH<sub>4</sub>',pg:'T<sub>d</sub>',ve:8,nb:4,cenName:'C',salTitle:'H SALCs (4 × H 1s)',red:'Γ(4 × H 1s) = a<sub>1</sub> + t<sub>2</sub>',
+ note:'Four equivalent bonds in the sp³ picture, but photoelectron spectra show two ionisation bands, matching the MO result: one a₁ and one triply degenerate t₂. Viewed down a C₂ axis; all three members of each t₂ set are drawn side by side.',
+ cen:[{id:'2s',lab:'C 2s',E:-19.4,sym:'a_1',m:[[s_(0,0,1,10)]]},{id:'2p',lab:'C 2p',E:-10.7,sym:'t_2',m:[[p_(0,0,0,1,11)],[p_(0,0,90,1,11)],[o_(0,0,1,11)]]}],
+ sal:[{id:'a1',lab:'a_1 SALC',E:-13.6,sym:'a_1',m:[td([1,1,1,1])]},{id:'t2',lab:'t_2 SALC',E:-13.6,sym:'t_2',m:[td([1,-1,-1,1]),td([1,-1,1,-1]),td([1,1,-1,-1])]}],
+ mos:[M1('1a_1','a_1',-24,'b',2,[['c.2s',.8,1],['s.a1',1,1]],'C 2s with the totally symmetric H group orbital: no nodes.'),
+  Mn('1t_2','t_2',-14.4,'b',6,[0,1,2].map(i=>[[`c.2p:${i}`,.8,1],[`s.t2:${i}`,1,1]]),'C 2p with the t₂ H group orbitals: three degenerate bonding orbitals (HOMO).'),
+  M1('2a_1^{*}','a_1',-6,'a',0,[['c.2s',1,1],['s.a1',.8,-1]],'Antibonding a₁, empty (LUMO).'),
+  Mn('2t_2^{*}','t_2',-2,'a',0,[0,1,2].map(i=>[[`c.2p:${i}`,1,1],[`s.t2:${i}`,.8,-1]]),'Antibonding t₂ set, empty.')]}
+};
+const PORDER=['h3lin','h3tri','beh2','co2','xef2','h2o','nh3','bh3','ch4'];
+function srcOf(M,key){const [g,rest]=key.split('.');const [id,ix]=rest.split(':');const list=(g==='c'?M.cen:M.sal).find(x=>x.id===id);return {list,g,id,ix:+(ix||0)};}
+function memberLobes(M,parts){return parts.flatMap(([k,sc,sg])=>{const s=srcOf(M,k);const mem=s.list.m[s.ix%s.list.m.length];return mem.map(l=>({...l,r:l.r*sc,sg:l.sg*sg}));});}
+function moWeights(M,mo){const w={};mo.parts.forEach(mem=>mem.forEach(([k,sc])=>{const s=srcOf(M,k);const kk=s.g+'.'+s.id;w[kk]=(w[kk]||0)+sc*sc;}));return w;}
+const PVB='-50 -30 100 60';
+
+function renderPoly(anim){
+  const M=POLY[S.poly.id],st=S.poly.stage,lbl=S.poly.label;
+  const W=980,base=652,top=70,range=base-top;
+  const all=[...M.cen.map(x=>x.E),...M.sal.map(x=>x.E),...M.mos.map(x=>x.E)];
+  const E0=Math.min(...all),E1=Math.max(...all),sc=range/((E1-E0)||1),hOf=E=>(E-E0)*sc;
+  const place=(list,gap)=>{const idx=list.map((_,i)=>i).sort((a,b)=>list[a].E-list[b].E||a-b);const h=spread(idx.map(i=>hOf(list[i].E)),gap,0,range);idx.forEach((i,k)=>list[i].y=base-h[k]);};
+  place(M.cen,66);place(M.sal,66);place(M.mos,64);
+  const grp=(n,wl,edge,dir)=>{const tw=n*wl+(n-1)*6;return dir==='right'?{x0:edge-tw,tw}:dir==='left'?{x0:edge,tw}:{x0:edge-tw/2,tw};};
+  M.cen.forEach(c=>Object.assign(c,grp(c.m.length,52,222,'right'),{wl:52}));
+  M.sal.forEach(c=>Object.assign(c,grp(c.m.length,52,758,'left'),{wl:52}));
+  M.mos.forEach(m=>Object.assign(m,grp(m.deg,m.deg===1?60:52,490,'mid'),{wl:m.deg===1?60:52}));
+  const sel=S.poly.sel==null?Math.max(0,M.mos.findIndex((m,i)=>m.occ>0&&!(M.mos[i+1]&&M.mos[i+1].occ>0))):S.poly.sel;S.poly.sel=sel;
+  const picked=S.poly.picked,hl=S.poly.hl;
+  let o=`<path class="axis" d="M26 ${base+8}V${top-28}M20 ${top-20}L26 ${top-30}L32 ${top-20}"/><text transform="translate(12 ${(top+base)/2}) rotate(-90)" text-anchor="middle" font-size="13" fill="var(--muted)" font-weight="600">Energy (schematic)</text>`;
+  o+=`<text x="135" y="30" text-anchor="middle" font-size="15" font-weight="700">${M.cen.length?M.cenName+' atomic orbitals':'No central atom'}</text>`;
+  o+=`<text x="490" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="var(--accent)" style="${st<2?'opacity:.25':''}">Molecular orbitals</text>`;
+  o+=`<text x="845" y="30" text-anchor="middle" font-size="15" font-weight="700">${esc(M.salTitle.length>34?M.salTitle.split(' (')[0]:M.salTitle)}</text>`;
+  // connectors
+  let cn='';
+  const hlSet=hl?new Set(hl):null;
+  if(st===1){
+    const seen=new Set();
+    M.mos.forEach(m=>{const w=moWeights(M,m);const cs=Object.keys(w).filter(k=>k[0]==='c'),ss=Object.keys(w).filter(k=>k[0]==='s');
+      cs.forEach(ck=>ss.forEach(sk=>{const id=ck+sk;if(seen.has(id))return;seen.add(id);const c=M.cen.find(x=>'c.'+x.id===ck),s=M.sal.find(x=>'s.'+x.id===sk);if(!c||!s||c.sym!==s.sym)return;
+        const y1=c.y,y2=s.y;cn+=`<line class="cn on" x1="${c.x0+c.tw}" y1="${y1}" x2="${s.x0}" y2="${y2}" style="stroke-width:2.2"/><text x="${(c.x0+c.tw+s.x0)/2}" y="${(y1+y2)/2-8}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--dash)" class="halo">${svgt(c.sym,12)}</text>`;}));});
+  }else if(st>=2){
+    M.mos.forEach((m,mi)=>{const w=moWeights(M,m);Object.entries(w).forEach(([k,v])=>{const c=(k[0]==='c'?M.cen:M.sal).find(x=>x.id===k.slice(2));if(!c)return;
+      const x1=k[0]==='c'?c.x0+c.tw:c.x0,x2=k[0]==='c'?m.x0:m.x0+m.tw;const on=(picked&&mi===sel)||(hlSet&&hlSet.has(mi));
+      cn+=`<line class="cn${on?' on':''}" x1="${x1}" y1="${c.y}" x2="${x2}" y2="${m.y}" style="--o:${Math.min(1,.3+.7*v).toFixed(2)};opacity:var(--o);stroke-width:${(1.2+1.4*Math.min(1,v)).toFixed(1)}"/>`;});});
+  }
+  o+=`<g class="${(picked||hl)&&st>=2?'sel':''}${st<3&&anim?' draw':''}">${cn}</g>`;
+  // side columns
+  const side=(list,g)=>{list.forEach(c=>{const pk=S.poly.pick&&S.poly.pick[g]===c.id;
+    o+=`<g class="pickable${pk?' picked':''}" data-side="${g}" data-id="${c.id}" tabindex="0" role="button" aria-label="${esc(c.lab)}"><rect class="hit" x="${c.x0-8}" y="${c.y-42}" width="${c.tw+16}" height="68"/>`;
+    c.m.forEach((ls,i)=>{const lx=c.x0+i*58;o+=`<line class="lv" x1="${lx}" x2="${lx+52}" y1="${c.y}" y2="${c.y}"/>`+thumb(ls,lx,c.y-36,52,31,PVB);});
+    o+=`<text x="${c.x0+c.tw/2}" y="${c.y+17}" text-anchor="middle" font-size="13" font-weight="600" class="halo">${svgt(c.lab.replace(/_(\w)/g,'_{$1}'),13)}</text>`;
+    o+=`<text x="${c.x0+c.tw/2}" y="${c.y+31}" text-anchor="middle" font-size="12" fill="var(--muted)" class="halo">${svgt(c.sym,12)}</text></g>`;});};
+  side(M.cen,'c');side(M.sal,'s');
+  // MOs
+  if(st>=2){let ei=0;
+    M.mos.forEach((m,mi)=>{const lx=m.x0+m.tw+14;const on=mi===sel;
+      o+=`<g class="mog${on?' on':''}" data-g="${mi}" tabindex="0" role="button" aria-label="${esc(m.name)} orbital"><rect class="hit" x="${m.x0-8}" y="${m.y-40}" width="${m.tw+16+138}" height="52"/>`;
+      for(let i=0;i<m.deg;i++){const x0=m.x0+i*(m.wl+6);o+=`<line class="lv" x1="${x0}" x2="${x0+m.wl}" y1="${m.y}" y2="${m.y}"/>`+thumb(memberLobes(M,m.parts[i]),x0,m.y-36,m.wl,m.wl*.6,PVB);
+        if(st>=3){const occ=(i<m.occ?1:0)+(i<m.occ-m.deg?1:0);const cx=x0+m.wl/2;if(occ>=1)o+=arrow(cx+(occ===2?-5:0),m.y,true,ei++);if(occ===2)o+=arrow(cx+5,m.y,false,ei++);}}
+      const l1=lbl==='mull'?m.name:m.name,l2=lbl==='text'?'':svgt(m.sym,12);
+      o+=`<text x="${lx}" y="${m.y-6}" font-size="15" font-weight="700" class="halo">${svgt(m.name,15)}</text>`;
+      if(lbl!=='text')o+=`<text x="${lx}" y="${m.y+11}" font-size="12" fill="var(--muted)" class="halo">${lbl==='both'?'Mulliken: ':''}${svgt(m.sym,12)}</text>`;
+      if(st>=3){const hi=(()=>{let h=-1;M.mos.forEach((x,i)=>{if(x.occ>0)h=i;});return h;})();
+        const tag=mi===hi?'HOMO':mi===hi+1?'LUMO':'';if(tag)o+=`<rect x="${lx+86}" y="${m.y-22}" width="48" height="17" rx="3" fill="var(--hl)"/><text x="${lx+110}" y="${m.y-9.5}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--hl-ink)">${tag}</text>`;}
+      o+=`</g>`;});}
+  else o+=`<text x="490" y="${(top+base)/2}" text-anchor="middle" font-size="14" fill="var(--muted)">Next step: match orbitals of the same symmetry</text>`;
+  const svg=$('#pSvg');svg.innerHTML=o;svg.classList.toggle('play',false);
+  // sidebar
+  $('#pTitle').innerHTML=`MO diagram of ${M.label}`;
+  const bo=M.mos.reduce((s,m)=>s+(m.kind==='b'?m.occ:m.kind==='a'?-m.occ:0),0)/2;
+  let hi=-1;M.mos.forEach((x,i)=>{if(x.occ>0)hi=i;});
+  const H=M.mos[hi],L=M.mos[hi+1];
+  const unp=M.mos.reduce((s,m)=>s+(m.occ>0&&m.occ<2*m.deg&&m.occ<=m.deg?m.occ%m.deg:0),0);
+  const rows=[['Point group',M.pg],['Ligand SALCs',M.red],['Valence electrons',M.ve],['Total bond order',`(${M.mos.reduce((s,m)=>s+(m.kind==='b'?m.occ:0),0)} − ${M.mos.reduce((s,m)=>s+(m.kind==='a'?m.occ:0),0)}) / 2 = <b>${bo}</b>`],
+   ['Per bond',`<b>${(bo/M.nb).toFixed(2).replace(/\.00$/,'').replace(/(\.\d)0$/,'$1')}</b> <span class="hint">(${M.nb} equivalent bonds)</span>`],
+   ['HOMO',H?`<span class="hlbadge">${htm(H.name)}</span> ${htm(H.sym)}`:'—'],['LUMO',L?`<span class="hlbadge">${htm(L.name)}</span> ${htm(L.sym)}`:'—'],
+   ['Magnetism',`<span class="dia">Diamagnetic</span>`]];
+  $('#pSum').innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');$('#pNote').textContent=M.note;
+  $$('#pSteps .step').forEach((b,i)=>b.setAttribute('aria-pressed',i===st));
+  // detail
+  const m=M.mos[sel];const kindName={b:'Bonding',a:'Antibonding',n:'Nonbonding'}[m.kind];
+  const big=`<svg class="big" viewBox="-50 -30 ${100+(m.deg-1)*110} 60" width="${m.deg===1?200:Math.min(300,150*m.deg)}" overflow="visible">${m.parts.map((p,i)=>`<g transform="translate(${i*110} 0)">${lobesSVG(memberLobes(M,p))}</g>`).join('')}</svg>`;
+  const w=moWeights(M,m);const tot=Object.values(w).reduce((a,b)=>a+b,0);
+  const comp=Object.entries(w).map(([k,v])=>{const c=(k[0]==='c'?M.cen:M.sal).find(x=>x.id===k.slice(2));return {n:(k[0]==='c'?'':'SALC ')+c.lab.replace(/_\{?([a-z0-9,]+)\}?/g,'$1').replace(/\s*SALC$/,''),p:v/tot,sym:c.sym};}).sort((a,b)=>b.p-a.p);
+  $('#pDet').innerHTML=`<h3>Selected orbital</h3>${big}<div class="row" style="justify-content:center;margin-bottom:8px"><b style="font-size:17px">${htm(m.name)}</b><span class="tag ${m.kind}">${kindName}</span><span class="hint">${m.occ}/${m.deg*2} electrons</span></div>
+   <p class="hint" style="color:var(--ink)">Mulliken symbol <b>${htm(m.sym)}</b>. ${m.txt}</p><h3 style="margin-top:12px">Built from</h3><div class="comp">${comp.map(c=>`<span title="${esc(c.sym)}">${esc(c.n)}</span><div class="bar"><i style="width:${Math.round(c.p*100)}%"></i></div><span class="p">${Math.round(c.p*100)}%</span>`).join('')}</div>`;
+}
+function polyPickMsg(){
+  const M=POLY[S.poly.id],pk=S.poly.pick,box=$('#pMsg');
+  if(!pk.c&&!pk.s){box.className='msg';box.textContent=M.cen.length?'Click an orbital on the left, then one on the right, to test whether they can combine.':'There is no central atom here. Step through the build to see how the three 1s orbitals combine.';return;}
+  const c=M.cen.find(x=>x.id===pk.c),s=M.sal.find(x=>x.id===pk.s);
+  if(!c||!s){box.className='msg';box.innerHTML=`Selected <b>${htm((c||s).lab)}</b> (${htm((c||s).sym)}). Now choose an orbital on the ${c?'right':'left'}.`;return;}
+  if(c.sym===s.sym){const ids=M.mos.map((m,i)=>({i,w:moWeights(M,m)})).filter(x=>x.w['c.'+c.id]&&x.w['s.'+s.id]).map(x=>x.i);S.poly.hl=ids;
+    box.className='msg ok';box.innerHTML=`✓ <b>${htm(c.lab)}</b> and <b>${htm(s.lab)}</b> are both <b>${htm(c.sym)}</b>. Same symmetry, so they overlap and mix. ${ids.length?`They contribute to: ${ids.map(i=>`<b>${htm(M.mos[i].name)}</b>`).join(', ')}.`:''}`;}
+  else{S.poly.hl=null;box.className='msg no';box.innerHTML=`✕ <b>${htm(c.lab)}</b> is ${htm(c.sym)} but <b>${htm(s.lab)}</b> is ${htm(s.sym)}. Their overlap is zero by symmetry, so they cannot interact.`;}
+}
+function initPoly(){
+  $('#pChips').innerHTML=PORDER.map(id=>`<button class="chip" data-id="${id}" aria-pressed="false">${POLY[id].label}</button>`).join('');
+  $('#pSteps').innerHTML=['1 Fragments','2 Match symmetry','3 Form MOs','4 Fill electrons'].map((t,i)=>`<button class="step" data-i="${i}" aria-pressed="false">${t}</button>`).join('');
+  const reset=()=>{S.poly.sel=null;S.poly.pick={c:null,s:null};S.poly.hl=null;S.poly.picked=false;$$('#pChips .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===S.poly.id));polyPickMsg();};
+  $('#pChips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.poly.id=b.dataset.id;S.poly.stage=3;reset();renderPoly(false);};
+  $('#pSteps').onclick=e=>{const b=e.target.closest('.step');if(!b)return;S.poly.stage=+b.dataset.i;S.poly.hl=null;renderPoly(true);};
+  let timer=null;
+  $('#pPlay').onclick=()=>{clearTimeout(timer);let i=0;const tick=()=>{S.poly.stage=i;renderPoly(true);i++;if(i<4)timer=setTimeout(tick,1500);else{ $('#pSvg').classList.remove('play');void $('#pSvg').getBoundingClientRect();$('#pSvg').classList.add('play');}};tick();};
+  $$('#pLab button').forEach(b=>b.onclick=()=>{S.poly.label=b.dataset.v;$$('#pLab button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderPoly(false);});
+  const act=e=>{if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;
+    const pk=e.target.closest('.pickable');if(pk){const g=pk.dataset.side;S.poly.pick[g]=S.poly.pick[g]===pk.dataset.id?null:pk.dataset.id;S.poly.hl=null;polyPickMsg();renderPoly(false);return;}
+    const mg=e.target.closest('.mog');if(mg){const i=+mg.dataset.g;S.poly.picked=!(S.poly.picked&&S.poly.sel===i);S.poly.sel=i;S.poly.hl=null;renderPoly(false);}};
+  $('#pSvg').addEventListener('click',act);$('#pSvg').addEventListener('keydown',act);
+  reset();renderPoly(false);
+}
+
+/* ================= boot ================= */
+const mid=()=>$$('.scroll').forEach(e=>{e.scrollLeft=(e.scrollWidth-e.clientWidth)/2+10;});
+function showTab(t){S.tab=t;['di','lab','poly'].forEach(k=>{$('#p-'+k).hidden=k!==t;$('#t-'+k).setAttribute('aria-selected',k===t);});if(t==='lab')renderLab();mid();try{history.replaceState(null,'','#'+t);}catch(e){}}
+['di','lab','poly'].forEach(k=>$('#t-'+k).onclick=()=>showTab(k));
+initDi();initLab();initPoly();mid();
+{const h=(location.hash||'').slice(1),t={diatomic:'di',overlap:'lab',polyatomic:'poly'}[h]||h;if(['di','lab','poly'].includes(t))showTab(t);}
+try{const r=parent.document.documentElement,f=()=>{const v=r.dataset.theme;v?document.documentElement.dataset.theme=v:delete document.documentElement.dataset.theme};if(parent!==self){f();new MutationObserver(f).observe(r,{attributeFilter:['data-theme']})}}catch(e){}
+
+</script>
+</body></html>
