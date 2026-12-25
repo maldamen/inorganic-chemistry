@@ -22,7 +22,7 @@ const NAMES={home:'Home page',about:'About me',stats:'Visitors',credits:'Credits
 const country=new Intl.DisplayNames(['en'],{type:'region'}),out=document.getElementById('out');
 const el=(t,x)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;return e};
 function table(title,data,name){const rows=Object.entries(data).sort((a,b)=>b[1]-a[1]).slice(0,60);if(!rows.length)return;const max=rows[0][1],t=el('table');for(const [k,n] of rows){const r=el('tr'),bar=el('td'),i=el('i');i.style.width=100*n/max+'%';bar.append(i);r.append(el('td',name(k)),bar,el('td',n.toLocaleString('en')));t.append(r)}out.append(el('h2',title),t)}
-fetch('https://inorganic-chemistry-visits.netlify.app/stats.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{out.textContent='';const b=el('p',d.visits.toLocaleString('en'));b.className='big';const s=el('p','visits since 25 December 2026, from '+Object.keys(d.countries).filter(c=>c!=='ZZ').length.toLocaleString('en')+' countries');s.className='sub';out.append(b,s);
+fetch('https://inorganic-chemistry-visits.netlify.app/stats.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{out.textContent='';const b=el('p',d.visits.toLocaleString('en'));b.className='big';const s=el('p','visits since 25 December 2026, from '+(n=>n+(n===1?' country':' countries'))(Object.keys(d.countries).filter(c=>c!=='ZZ').length));s.className='sub';out.append(b,s);
 table('Visits by country',d.countries,c=>c==='ZZ'?'Unknown':country.of(c));
 table('Where visitors came from',d.from,k=>NAMES[k]||k);
 table('Pages opened',d.pages,k=>NAMES[k]||k);
