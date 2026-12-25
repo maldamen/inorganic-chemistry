@@ -120,4 +120,5 @@ function mol(cv,m){const g=cv.getContext('2d'),css=n=>{const e=document.createEl
  cv.onpointerdown=e=>{dr=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!dr)return;ry+=(e.clientX-dr[0])*.01;rx+=(e.clientY-dr[1])*.01;dr=[e.clientX,e.clientY];paint()};cv.onpointerup=cv.onpointercancel=()=>dr=null;
  $('spin').onclick=()=>{spin=!spin;$('spin').textContent=spin?'Stop':'Spin';tick()};const ro=new ResizeObserver(paint);ro.observe(cv);return()=>{spin=false;cancelAnimationFrame(raf);ro.disconnect()}}
 $('crs').textContent=C.title+' '+C.code;route()}
-</script></body></html>
+</script><script src="../visits.js" data-page="0303322"></script>
+</body></html>

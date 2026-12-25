@@ -33,6 +33,8 @@ footer.w{margin-top:70px;padding-inline:clamp(18px,4vw,40px)}footer{border-top:1
 <a href="0303326-3d/"><img src="img/lab3d.webp" width="960" height="600" alt="The 3D laboratory room with benches and equipment"><h3>3D laboratory</h3><p>Walk round the room and do the same thirty experiments by hand. Best on a computer.</p><small>0303326</small></a>
 </div></section>
 </main>
-<footer class="w"><p>Your quiz results and notes stay in the browser you use. Nothing is sent to the teacher.</p><p>Virtual experiments prepare you for the laboratory. They do not replace its safety rules or your instructor.</p><p><a href="about.html">About me</a> · <a href="credits.html">Credits and licences</a></p></footer>
+<footer class="w"><p>Your quiz results and notes stay in the browser you use. Nothing is sent to the teacher.</p><p>Virtual experiments prepare you for the laboratory. They do not replace its safety rules or your instructor.</p><p id="visits" hidden><a href="visitors.html">Visits to this website: <b></b></a></p><p>The website counts visits and the country they come from. It uses no cookies and does not store names or addresses.</p>
+<script>fetch('https://inorganic-chemistry-visits.netlify.app/stats.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{const p=document.getElementById('visits');p.querySelector('b').textContent=d.visits.toLocaleString('en');p.hidden=false}).catch(()=>{})</script><p><a href="about.html">About me</a> · <a href="credits.html">Credits and licences</a></p></footer>
+<script src="visits.js" data-page="home"></script>
 </body>
 </html>
